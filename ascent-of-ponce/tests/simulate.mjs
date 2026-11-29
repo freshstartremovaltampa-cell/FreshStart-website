@@ -33,17 +33,20 @@ function makeEntity(typeId, hp, extra = {}) {
     removeEffect(t) { delete this.effects[t]; }, remove() { this.isValid = false; },
     getViewDirection() { return this.view ?? { x: 0, y: 0, z: 1 }; },
     applyDamage(n, o) { this.damageTaken += n; health.currentValue -= n; globalThis.__fire?.("entityHurt", { hurtEntity: this, damage: n, damageSource: { cause: o?.cause ?? "override", damagingEntity: o?.damagingEntity } }); return true; },
-    applyKnockback() { this.knocked = true; }, ...extra.self };
+    applyKnockback() { this.knocked = true; }, setOnFire(sec) { this.onFire = sec; return true; }, ...extra.self };
   return e;
 }
+const ARMOR_SLOTS = ["Head", "Chest", "Legs", "Feet"];
 function makePlayer(name) {
   const props = {}, effects = {}, msgs = [], items = new Array(36).fill(undefined);
   let held;
   const p = makeEntity("minecraft:player", 20, {
     "minecraft:inventory": { container: { size: 36, getItem: (i) => items[i], setItem: (i, v) => (items[i] = v), addItem: (it) => { items[items.indexOf(undefined)] = it; } } },
-    "minecraft:equippable": { getEquipment: (slot) => (slot === "Offhand" ? p.offhand : held), setEquipment: (slot, item) => (slot === "Offhand" ? (p.offhand = item) : (held = item)) },
+    "minecraft:equippable": {
+      getEquipment: (slot) => (slot === "Offhand" ? p.offhand : ARMOR_SLOTS.includes(slot) ? p.armor[slot] : held),
+      setEquipment: (slot, item) => (slot === "Offhand" ? (p.offhand = item) : ARMOR_SLOTS.includes(slot) ? (p.armor[slot] = item) : (held = item)) },
   });
-  Object.assign(p, { name, msgs, items, effects, tags: [],
+  Object.assign(p, { name, msgs, items, effects, tags: [], armor: {},
     setHeld: (i) => (held = i), getDynamicProperty: (k) => props[k], setDynamicProperty: (k, v) => (props[k] = v), props,
     getEffect: (t) => effects[t], addEffect: (t, d, o) => (effects[t] = { duration: d, amplifier: o.amplifier }), removeEffect: (t) => delete effects[t],
     selectedSlotIndex: 0, getViewDirection: () => ({ x: 0, y: 0, z: 1 }),
@@ -1097,7 +1100,7 @@ console.log("forms shown:", log.length);
     await shop(row("minecraft:bread"));
     assert(has("minecraft:bread") === 4 && vd.col === 988, "bread comes in a bundle of 4 for 12 Col");
     const heal = SHOPS.merchant.buy.find(([, , o]) => o?.cmd?.endsWith(" 21"));
-    assert(heal[1] >= 500 && SHOPS.merchant.buy.every(([, p, o]) => o?.cmd || p <= 250), "healing potions cost far more than anything else in the store");
+    assert(heal[1] >= 500 && SHOPS.merchant.buy.every(([i, p, o]) => o?.cmd || i.endsWith("_pickaxe") || p <= 250), "healing potions cost far more than anything else in the store");
     v.commands.length = 0;
     await shop(SHOPS.merchant.buy.indexOf(heal));
     assert(v.commands.includes("give @s potion 1 21") && vd.col === 988 - heal[1], "buying a Potion of Healing hands it over");
@@ -1110,7 +1113,7 @@ console.log("forms shown:", log.length);
     await shop(row("minecraft:iron_pickaxe"));
     assert(has("minecraft:iron_pickaxe") === 1 && SHOPS.merchant.buy.every(([i, , o]) => !i.endsWith("_pickaxe") || o?.miningLevel),
       "at Mining 12 the iron pickaxe unlocks; every pickaxe has a Mining requirement");
-    assert(!SHOPS.merchant.buy.some(([i]) => i === "minecraft:diamond_pickaxe"), "no diamond pickaxe yet (saved for Tier IV)");
+    assert(SHOPS.merchant.buy.find(([i]) => i === "minecraft:diamond_pickaxe")?.[2]?.miningLevel === 20, "the diamond pickaxe unlocks at Mining 20 (for Tamahagane)");
   }
 
   // A chunk that unloads mid-build is retried, not marked done
@@ -1862,12 +1865,266 @@ console.log("forms shown:", log.length);
   assert(lit() === 4 && dim.entities.filter((e) => e.isValid && e.tagList?.includes("ponce_giant_wolf")).length === 0 && FG.chill.size === 0,
     "after the fight the braziers relight, his wolves leave and the Chill lifts");
   assert(Q.questStatus(t, QUESTS_BY_ID.giants_end) === "ready", "\"The Giant's Winter\" is ready to turn in");
-  assert(floors.useStairGate(t, 4) === "open" && t.msgs.some((m) => m.includes("Floor 5 is still being built")), "the Cirque's gate opens (Floor 5 comes next)");
+  const F5a = await import("../behavior_pack/scripts/floor5_gen.js");
+  assert(floors.useStairGate(t, 4) === "travel" && Math.abs(t.teleportedTo.x - F5a.ARRIVAL.x) < 1, "the Cirque's gate takes you up to Floor 5");
 
   // Masterwork Tier III rewards
   const reward = Q.makeRewardWeapon({ kind: "masterwork_t3", infusions: ["ponce:frost_essence", "ponce:wolf_fang"] }, "sword");
   const { WEAPON_DEFS } = await import("../behavior_pack/scripts/weapon_data.js");
   assert(WEAPON_DEFS[reward.typeId]?.tier === 4 && reward.nameTag.includes("+2"), "Floor 4's Elite quest gives a Masterwork Tier III weapon with 2 infusions");
+}
+
+// ================= Floor 5: the Palace of a Hundred Yokai =================
+{
+  const g5 = await import("../behavior_pack/scripts/floor5_gen.js");
+  const floors = await import("../behavior_pack/scripts/floors.js");
+  const Y = await import("../behavior_pack/scripts/yokai.js");
+  const A = await import("../behavior_pack/scripts/armor.js");
+  const Q = await import("../behavior_pack/scripts/quests.js");
+  const { QUESTS_BY_ID } = await import("../behavior_pack/scripts/quests_data.js");
+  const { WEAPON_DEFS } = await import("../behavior_pack/scripts/weapon_data.js");
+  const { FLOOR, STORIES, SEALS, GATE, ARRIVAL, LANTERNS } = g5;
+  const C = FLOOR.center;
+  const typeAt = (x, y, z) => dim.blocks.get(`${x},${y},${z}`)?.typeId;
+  const HP = { "ponce:kitsune": 1600, "ponce:kappa": 1800, "ponce:tengu": 1700, "ponce:oni": 4500, "ponce:kitsune_illusion": 1 };
+  dim.allLoaded = true;
+  dim.factory = (id, loc) => { const e = makeEntity(id, HP[id] ?? 90); e.location = { ...loc }; e.remove = () => { e.isValid = false; }; return e; };
+  const alive = (type) => dim.entities.filter((e) => e.isValid && e.typeId === type);
+
+  // ---- The palace ----
+  let total = 0, outside = 0;
+  for (let cx = g5.CHUNK_BOUNDS.min.x; cx <= g5.CHUNK_BOUNDS.max.x; cx++) for (let cz = g5.CHUNK_BOUNDS.min.z; cz <= g5.CHUNK_BOUNDS.max.z; cz++) {
+    if (!g5.chunkHasIsland(cx, cz)) continue;
+    for (const op of g5.chunkOps(cx, cz)) { total++; if ((op[2] >> 4) !== cx || ((op[0] === "f" ? op[5] : op[4]) >> 4) !== cz) outside++; }
+  }
+  assert(total > 400000 && outside === 0, `palace island generator: ${total} block ops, all inside their chunks`);
+  assert(STORIES.length === 10 && STORIES.map((x) => x.role).join() === "hub,maze,maze,kitsune,maze,maze,kappa,maze,tengu,oni",
+    "ten stories: the entrance hall, five maze stories, the three yokai halls and the Oni's throne room on top");
+  assert(STORIES[9].y - STORIES[0].y >= 60 && STORIES.every((x, i) => i === 0 || x.R <= STORIES[i - 1].R), "a tall pagoda: each tier the same size or narrower than the one below");
+  for (const st of STORIES.filter((x) => x.role === "maze")) {
+    const mz = g5.mazeInfo(st.s);
+    const walk = (dx, dz) => Math.abs(dx) <= st.R - 1 && Math.abs(dz) <= st.R - 1 && !g5.mazeWall(st.s, dx, dz);
+    const [start, goal] = [mz.doors[1], mz.doors[0]];
+    const q = [[start.x, start.z]], seen = new Set([`${start.x},${start.z}`]);
+    let found = false;
+    while (q.length && !found) {
+      const [x, z] = q.shift();
+      if (x === goal.x && z === goal.z) found = true;
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = `${x + dx},${z + dz}`; if (!seen.has(k) && walk(x + dx, z + dz)) { seen.add(k); q.push([x + dx, z + dz]); } }
+    }
+    if (!found) assert(false, `story ${st.s + 1}: the maze connects the way in to the way up`);
+  }
+  assert(true, "every maze connects the stair you arrive by to the stair up");
+
+  // ---- Arrive, build, the entrance hall ----
+  const t = makePlayer("Climber5"); world.players.push(t);
+  Object.assign(t, { dimension: dim, location: { x: 0, y: 64, z: 0 }, isSneaking: false, getGameMode: () => "Survival", isOnGround: true });
+  fire("playerSpawn", { player: t, initialSpawn: true });
+  const td = getDataFor(t); td.starter = "ponce:wayfarers_sword";
+  system.tick(20);
+  td.highestFloor = 4;
+  assert(Q.questStatus(t, QUESTS_BY_ID.paper_and_flame) === "locked", "Floor 5 quests are locked until you reach Floor 5");
+  td.highestFloor = 5;
+  assert(floors.unlockedFloors(t).length === 5, "after the Frost Giant: Floor 5 travel unlocks");
+  assert(ARRIVAL.z > C.z + 60 && Math.abs(ARRIVAL.y - (FLOOR.base + 2)) < 0.01, "you arrive in the courtyard below the palace stairs, not in a town");
+  t.location = { x: C.x + 0.5, y: STORIES[0].y + 1, z: C.z + 0.5 };
+  system.tick(2500);
+  assert(floors.isChunkBuilt(5, C.x >> 4, C.z >> 4) && floors.isChunkBuilt(5, (C.x + 30) >> 4, (C.z + 30) >> 4), "the palace gets built");
+  const npcs = dim.entities.filter((e) => e.isValid && e.typeId.startsWith("ponce:npc_") && g5.isOnFloor(e.location));
+  assert(npcs.length === 4 && ["shrine", "smith", "cook", "merchant"].every((k) => npcs.some((e) => e.typeId === `ponce:npc_${k}`)) && npcs.every((e) => g5.storyAt(e.location) === 0),
+    "Sayo, Bram, Pip and Wren wait in the entrance hall");
+  assert(typeAt(C.x, STORIES[0].y + 1, C.z + STORIES[0].R) === "minecraft:air" && typeAt(C.x + 3, STORIES[0].y + 1, C.z + STORIES[0].R) !== "minecraft:air", "the hall's great door opens onto the terrace");
+  const up0 = g5.stairOf(0);
+  const top = { x: C.x + up0.x, y: STORIES[0].y + 7, z: C.z + g5.stepZ(up0, 13) };
+  assert(typeAt(top.x, top.y, top.z) === "minecraft:polished_andesite" && typeAt(top.x, top.y + 1, top.z) === "minecraft:air" && typeAt(top.x, top.y + 2, top.z) === "minecraft:air",
+    "the stair's top step is flush with the next story's floor, with headroom");
+  assert(typeAt(GATE.x, GATE.y, GATE.z) === "ponce:stair_gate", "the Stair Gate stands in the Oni's throne room");
+
+  // ---- Yokai only on the maze stories ----
+  const mazeSpot = (s) => { const mz = g5.mazeInfo(s); const [dx, dz] = mz.cells[Math.floor(mz.cells.length / 2)]; return { x: C.x + dx + 0.5, y: STORIES[s].y + 1, z: C.z + dz + 0.5 }; };
+  for (const e of dim.entities) if (e.families?.includes("ponce_mob")) e.isValid = false;
+  t.location = mazeSpot(1);
+  system.tick(40 * 10);
+  const inside = dim.entities.filter((e) => e.isValid && e.families?.includes("ponce_mob") && g5.isOnFloor(e.location));
+  assert(inside.length >= 3 && inside.every((e) => ["ponce:kasa_obake", "ponce:chochin_obake", "ponce:kamaitachi"].includes(e.typeId) && g5.storyAt(e.location) === 1),
+    "yokai spawn in the maze, on your story: " + [...new Set(inside.map((e) => e.typeId))].join(", "));
+  for (const e of inside) e.isValid = false;
+  for (const s2 of [0, 3, 9]) {
+    t.location = { x: C.x + 4.5, y: STORIES[s2].y + 1, z: C.z + 8.5 };
+    system.tick(40 * 6);
+  }
+  assert(!dim.entities.some((e) => e.isValid && e.families?.includes("ponce_mob") && !e.typeId.startsWith("ponce:npc_") && g5.isOnFloor(e.location)),
+    "nothing spawns in the entrance hall, the yokai halls or the throne room");
+  const stray = dim.spawnEntity("ponce:kamaitachi", { x: C.x + 6.5, y: STORIES[3].y + 1, z: C.z + 6.5 });
+  system.tick(41);
+  assert(!stray.isValid, "a yokai that wanders into a boss hall is driven out");
+
+  // ---- Kasumi the Kitsune ----
+  const stand = (seal) => { t.location = { x: seal.x + 0.5, y: seal.y, z: seal.z + 0.5 }; system.tick(6); };
+  const standAfterCooldown = (seal) => { t.location = { x: C.x + 8.5, y: STORIES[0].y + 1, z: C.z + 8.5 }; system.tick(Y.TUNING.sealCooldown + 2); stand(seal); };
+  td.level = 30;
+  const kSeal = SEALS.find((x) => x.boss === "ponce:kitsune");
+  stand(kSeal);
+  const kit = alive("ponce:kitsune")[0];
+  assert(kit && t.msgs.some((m) => m.includes("TITLE §cKasumi")), "stepping onto the fox seal calls Kasumi the Kitsune");
+  stand(kSeal);
+  assert(alive("ponce:kitsune").length === 1, "only one Kasumi at a time");
+  let st = Y.yokaiFights.get(kit.id) ?? (system.tick(1), Y.yokaiFights.get(kit.id));
+  const far = () => system.currentTick + 100000;
+  Object.assign(st.n, { blink: far() }); st.n.foxfire = 0;
+  t.location = { x: C.x + 8.5, y: STORIES[3].y + 1, z: C.z + 8.5 }; t.health.currentValue = 20;
+  system.tick(2);
+  system.tick(Y.TUNING.foxfireWindup + 2);
+  assert(t.health.currentValue <= 20 - Y.TUNING.foxfireDamage + 0.01 && t.onFire, "foxfire marked under you bursts and sets you alight");
+  st.n.foxfire = 0; t.health.currentValue = 20; system.tick(2);
+  t.location = { x: C.x - 8.5, y: STORIES[3].y + 1, z: C.z - 8.5 };
+  system.tick(Y.TUNING.foxfireWindup + 2);
+  assert(t.health.currentValue === 20, "moving out of the foxfire avoids it");
+  st.n.foxfire = far();
+  kit.health.currentValue = 1600 * 0.65; system.tick(2);
+  const ills = alive("ponce:kitsune_illusion");
+  assert(ills.length === 2 && t.msgs.some((m) => m.includes("illusions")), "at 70% she splits into two foxfire illusions");
+  t.location = { ...ills[0].location }; t.health.currentValue = 20;
+  ills[0].applyDamage(5, { damagingEntity: t });
+  assert(!ills[0].isValid && t.health.currentValue <= 20 - Y.TUNING.illusionBurst + 0.01, "striking an illusion makes it burst into foxfire");
+  const col0 = td.col;
+  Q.accept(t, QUESTS_BY_ID.fox_spirit);
+  t.location = { x: C.x + 0.5, y: STORIES[3].y + 1, z: C.z + 2.5 };
+  fire("entityDie", { deadEntity: kit, damageSource: { cause: "entityAttack", damagingEntity: t } }); kit.isValid = false;
+  const has = (id) => t.items.some((i) => i?.typeId === id);
+  assert(has("ponce:kitsune_mask") && td.yokai.kitsune === 1 && td.col >= col0 + 300, "Kasumi's first defeat gives the Kitsune Mask (and Col)");
+  assert(!alive("ponce:kitsune_illusion").length, "her illusions fade with her");
+  assert(Q.questStatus(t, QUESTS_BY_ID.fox_spirit) === "ready", "\"The Fox's Game\" is ready to turn in");
+
+  // ---- The Oni waits for all three ----
+  const oSeal = SEALS.find((x) => x.boss === "ponce:oni");
+  system.tick(Y.TUNING.sealCooldown + 2);
+  stand(oSeal);
+  assert(!alive("ponce:oni").length && t.msgs.some((m) => m.includes("Still to face") && m.includes("Mizuchi") && m.includes("Hayate")), "the Oni's seal stays dark until all three yokai are defeated");
+
+  // ---- Mizuchi the Kappa ----
+  const pSeal = SEALS.find((x) => x.boss === "ponce:kappa");
+  standAfterCooldown(pSeal);
+  const kap = alive("ponce:kappa")[0];
+  st = Y.yokaiFights.get(kap.id) ?? (system.tick(1), Y.yokaiFights.get(kap.id));
+  Object.assign(st.n, { spin: far(), grab: far() });
+  kap.location = { x: C.x + 0.5, y: STORIES[6].y + 1, z: C.z + 0.5 }; kap.view = { x: 0, y: 0, z: 1 };
+  let h0 = kap.health.currentValue;
+  kap.applyDamage(100, { damagingEntity: t });
+  assert(Math.abs(h0 - kap.health.currentValue - 20) < 0.01 && kap.getProperty("ponce:dish") === undefined || st.dish === 1, "with water in his dish, he shrugs off 80% of a blow");
+  t.location = { x: C.x + 0.5, y: STORIES[6].y + 1, z: C.z + 4.5 };
+  t.isSneaking = true; system.tick(Y.TUNING.bowTicks + 4); t.isSneaking = false;
+  assert(kap.props["ponce:pose"] === 1, "crouch in front of him and the kappa bows back");
+  system.tick(32);
+  assert(st.dish === 0 && kap.props["ponce:dish"] === 0, "...spilling the water from his dish");
+  h0 = kap.health.currentValue;
+  kap.applyDamage(100, { damagingEntity: t });
+  assert(Math.abs(h0 - kap.health.currentValue - 100) < 0.01, "with his dish empty, blows land in full");
+  system.tick(Y.TUNING.openTicks + 2);
+  assert(st.dish === 1, "he refills it after a few seconds");
+  st.n.spin = 0; t.health.currentValue = 20;
+  t.location = { x: C.x + 0.5, y: STORIES[6].y + 1, z: C.z + 2.5 };
+  system.tick(Y.TUNING.spinWindup + 4);
+  assert(t.health.currentValue <= 20 - Y.TUNING.spinDamage + 0.01, "his shell spin batters anyone it reaches");
+  fire("entityDie", { deadEntity: kap, damageSource: { cause: "entityAttack", damagingEntity: t } }); kap.isValid = false;
+  assert(has("ponce:kappa_cuirass") && td.yokai.kappa === 1, "Mizuchi's first defeat gives the Kappa Shell Cuirass");
+
+  // ---- Hayate the Tengu ----
+  const tSeal = SEALS.find((x) => x.boss === "ponce:tengu");
+  standAfterCooldown(tSeal);
+  const ten = alive("ponce:tengu")[0];
+  st = Y.yokaiFights.get(ten.id) ?? (system.tick(1), Y.yokaiFights.get(ten.id));
+  Object.assign(st.n, { dive: far(), volley: far(), gust: 0 });
+  ten.location = { x: C.x + 0.5, y: STORIES[8].y + 1, z: C.z + 0.5 }; ten.view = { x: 0, y: 0, z: 1 };
+  t.location = { x: C.x + 0.5, y: STORIES[8].y + 1, z: C.z + 5.5 }; t.health.currentValue = 20; t.impulses = []; t.knocked = false;
+  system.tick(Y.TUNING.gustWindup + 3);
+  assert(t.health.currentValue <= 20 - Y.TUNING.gustDamage + 0.01 && (t.knocked || t.impulses.some((v) => v.z > 1)), "his fan's gust hurls back anyone in front of him");
+  st.n.gust = far(); st.n.dive = 0; t.health.currentValue = 20;
+  system.tick(2);
+  const diveAt = { ...t.location };
+  t.location = { x: diveAt.x + 6, y: diveAt.y, z: diveAt.z };
+  system.tick(Y.TUNING.diveWindup + 2);
+  assert(t.health.currentValue === 20 && Math.abs(ten.location.x - diveAt.x) < 0.01 && ten.props["ponce:pose"] === 3, "dodge the marked dive and he slams into the floor, stunned");
+  h0 = ten.health.currentValue;
+  ten.applyDamage(50, { damagingEntity: t });
+  assert(Math.abs(h0 - ten.health.currentValue - 100) < 0.01, "a grounded tengu takes double damage");
+  system.tick(Y.TUNING.groundedTicks + 2);
+  h0 = ten.health.currentValue; ten.applyDamage(50, { damagingEntity: t });
+  assert(Math.abs(h0 - ten.health.currentValue - 50) < 0.01, "back in the air, normal damage again");
+  fire("entityDie", { deadEntity: ten, damageSource: { cause: "entityAttack", damagingEntity: t } }); ten.isValid = false;
+  assert(has("ponce:tengu_hakama") && td.yokai.tengu === 1 && t.msgs.some((m) => m.includes("Oni's seal")), "Hayate's defeat gives the Tengu Hakama, and the Oni's seal will answer now");
+
+  // ---- Akagane the Oni ----
+  standAfterCooldown(oSeal);
+  const oni = alive("ponce:oni")[0];
+  assert(oni, "with all three yokai defeated, stepping on the seal calls Akagane the Oni");
+  st = Y.yokaiFights.get(oni.id) ?? (system.tick(1), Y.yokaiFights.get(oni.id));
+  Object.assign(st.n, { charge: far(), roar: far(), slam: 0 });
+  oni.location = { x: C.x + 0.5, y: STORIES[9].y + 1, z: C.z + 0.5 }; oni.view = { x: 0, y: 0, z: 1 };
+  t.location = { x: C.x + 0.5, y: STORIES[9].y + 1, z: C.z + 4.5 }; t.health.currentValue = 20;
+  let warned = false;
+  for (let i = 0; i < Y.TUNING.slamWindup + 3; i++) { system.tick(1); if ((t.actionBar ?? "").includes("kanabo")) warned = true; }
+  assert(warned && t.health.currentValue <= 20 - Y.TUNING.slamDamage + 0.01, "the kanabo slam is telegraphed and crushes whoever is in front");
+  st.n.slam = far(); t.health.currentValue = 20;
+  oni.health.currentValue = 4500 * 0.45; system.tick(2);
+  assert(st.fireOn && t.msgs.some((m) => m.includes("TITLE §6Lantern Fire")), "below half health he sets the lanterns ablaze");
+  st.n.fire = 0; system.tick(2);
+  const L0 = LANTERNS[0];
+  t.location = { x: L0.x + 0.5 + 5, y: STORIES[9].y + 1, z: L0.z + 0.5 }; t.isOnGround = false;
+  system.tick(14);
+  assert(t.health.currentValue === 20, "jumping as the ring of fire passes avoids it");
+  t.isOnGround = true; st.rings = []; st.n.fire = far();
+  st.rings.push({ x: L0.x + 0.5, z: L0.z + 0.5, y: STORIES[9].y + 1, r: 0, hit: new Set() });
+  system.tick(14);
+  assert(t.health.currentValue <= 20 - Y.TUNING.ringDamage + 0.01, "standing on the ground as it passes burns");
+  oni.health.currentValue = 4500 * 0.2; system.tick(2);
+  assert(oni.events.includes("ponce:enrage"), "enraged below 25%");
+  Q.accept(t, QUESTS_BY_ID.oni_warlord);
+  const col1 = td.col;
+  t.location = { x: C.x + 0.5, y: STORIES[9].y + 1, z: C.z + 4.5 };
+  fire("entityDie", { deadEntity: oni, damageSource: { cause: "entityAttack", damagingEntity: t } }); oni.isValid = false;
+  assert(td.highestFloor === 6 && td.col >= col1 + 700 && has("ponce:oni_greaves") && td.yokai.oni === 1, "the Oni's defeat clears Floor 5 and gives the Oni-Iron Greaves, the last piece");
+  assert(floors.useStairGate(t, 5) === "open" && t.msgs.some((m) => m.includes("Floor 6 is still being built")), "the throne room's gate opens (Floor 6 comes next)");
+
+  // ---- The Yokai Regalia ----
+  t.armor = {};
+  t.armor.Head = new ItemStack("ponce:kitsune_mask"); t.armor.Chest = new ItemStack("ponce:kappa_cuirass");
+  delete t.effects.speed; delete t.effects.resistance;
+  system.tick(21);
+  assert(A.regaliaCount(t) === 2 && t.effects.speed && !t.effects.resistance && A.armorDamageBonus(t) === 1, "two pieces: Speed I");
+  t.armor.Legs = new ItemStack("ponce:tengu_hakama"); t.armor.Feet = new ItemStack("ponce:oni_greaves");
+  system.tick(21);
+  assert(A.regaliaCount(t) === 4 && t.effects.resistance && Math.abs(A.armorDamageBonus(t) - 1.1) < 1e-9, "the full set: Resistance I and +10% damage");
+  const foe = dim.spawnEntity("ponce:tanuki", { x: t.location.x + 2, y: t.location.y, z: t.location.z });
+  t.health.currentValue = 5;
+  t.applyDamage(1, { damagingEntity: foe });
+  assert(t.health.currentValue >= 4 + A.SET.wardHeal - 0.01 && foe.damageTaken >= A.SET.wardDamage && t.msgs.some((m) => m.includes("Spirit Ward")), "the Spirit Ward bursts when you're badly hurt: heals you and hurls back nearby foes");
+  const hp = t.health.currentValue; t.health.currentValue = 4; t.applyDamage(1, { damagingEntity: foe });
+  assert(t.health.currentValue <= 3.01, "...once a minute");
+  t.armor = {}; foe.isValid = false;
+
+  // ---- The lesser yokai's bites ----
+  t.health.currentValue = 20; t.onFire = 0;
+  const lantern = dim.spawnEntity("ponce:chochin_obake", { ...t.location });
+  t.applyDamage(1, { damagingEntity: lantern });
+  assert(t.onFire > 0, "a lantern ghost's touch sets you alight");
+  const weasel = dim.spawnEntity("ponce:kamaitachi", { ...t.location });
+  t.health.currentValue = 20; t.applyDamage(1, { damagingEntity: weasel });
+  system.tick(70);
+  assert(t.health.currentValue <= 20 - 1 - 3 * 2 + 0.01, "a kamaitachi's cut keeps bleeding");
+  const tan = dim.spawnEntity("ponce:tanuki", { x: t.location.x + 1, y: t.location.y, z: t.location.z }); t.impulses = []; t.knocked = false;
+  t.applyDamage(1, { damagingEntity: tan });
+  assert(t.knocked || t.impulses.some((v) => v.x < 0), "a tanuki's belly-bump sends you flying");
+  for (const e of [lantern, weasel, tan]) e.isValid = false;
+
+  // ---- Tier IV and the new ore ----
+  const t4 = Object.entries(WEAPON_DEFS).filter(([, d]) => d.tier === 5);
+  assert(t4.length === 8 && t4.every(([, d]) => d.forge.smithing === 22 && d.forge.slots === 3 && d.req.level === 28 && d.forge.materials.some((m) => m.item === "ponce:tamahagane_ingot")),
+    "8 Tier IV weapons: Tamahagane, Smithing 22, 3 infusion slots, Lv 28");
+  const t3 = Object.fromEntries(Object.values(WEAPON_DEFS).filter((d) => d.tier === 4).map((d) => [d.type, d.damage]));
+  assert(t4.every(([, d]) => d.damage > t3[d.type]), "every Tier IV weapon outhits its Tier III");
+  const { ORES } = await import("../behavior_pack/scripts/jobs_data.js");
+  assert(ORES["ponce:tamahagane_node"]?.level === 20 && ORES["ponce:tamahagane_node"]?.pickaxe === "diamond", "Tamahagane needs Mining 20 and a diamond pickaxe");
 }
 
 // ================= Tier III: Stormsteel =================

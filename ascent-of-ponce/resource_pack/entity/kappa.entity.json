@@ -1,0 +1,38 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ponce:kappa",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/kappa"
+      },
+      "geometry": {
+        "default": "geometry.ponce.kappa"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "animations": {
+        "walk": "animation.ponce.kappa.walk",
+        "bow": "animation.ponce.kappa.bow",
+        "spin": "animation.ponce.kappa.spin",
+        "pose": "controller.animation.ponce.kappa",
+        "look_at_target": "animation.common.look_at_target"
+      },
+      "scripts": {
+        "animate": [
+          "walk",
+          "pose",
+          "look_at_target"
+        ]
+      },
+      "spawn_egg": {
+        "base_color": "#5A965A",
+        "overlay_color": "#50A0E6"
+      }
+    }
+  }
+}

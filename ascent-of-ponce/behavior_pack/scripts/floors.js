@@ -8,6 +8,7 @@ import * as F1 from "./floor1_gen.js";
 import * as F2 from "./floor2_gen.js";
 import * as F3 from "./floor3_gen.js";
 import * as F4 from "./floor4_gen.js";
+import * as F5 from "./floor5_gen.js";
 import { directionText } from "./floor1_gen.js";
 import { NPCS } from "./quests_data.js";
 import { getData } from "./data.js";
@@ -49,6 +50,15 @@ export const FLOORS = [
     spawn: {
       day: [["ponce:frost_wolf", 35, "land", 3], ["ponce:glacier_beetle", 25, "land"], ["ponce:rime_troll", 15, "land"], ["ponce:ice_wraith", 5, "air"]],
       night: [["ponce:frost_wolf", 30, "land", 3], ["ponce:glacier_beetle", 15, "land"], ["ponce:rime_troll", 20, "land"], ["ponce:ice_wraith", 30, "air"]],
+    },
+  },
+  {
+    gen: F5, fog: undefined,
+    spawn: {
+      day: [["ponce:kamaitachi", 30, "land", 2], ["ponce:tanuki", 30, "land"], ["ponce:kasa_obake", 15, "land"]],
+      night: [["ponce:kamaitachi", 25, "land", 2], ["ponce:tanuki", 15, "land"], ["ponce:chochin_obake", 30, "air"]],
+      // Inside the palace: only on the maze stories (never the entrance hall or the yokai halls)
+      inside: [["ponce:kasa_obake", 35], ["ponce:chochin_obake", 30], ["ponce:kamaitachi", 35]],
     },
   },
 ];
@@ -98,8 +108,22 @@ const BLOCKS = {
   ember_copper_node: ["ponce:ember_copper_node"], ironheart_node: ["ponce:ironheart_node"], glimmer_silver_node: ["ponce:glimmer_silver_node"],
   stormsteel_node: ["ponce:stormsteel_node"],
   snow: ["minecraft:snow"], snow_layer: ["minecraft:snow_layer"], ice: ["minecraft:ice"], packed_ice: ["minecraft:packed_ice"],
+  // Floor 5: the palace and its gardens
+  dark_oak_planks: ["minecraft:dark_oak_planks", "minecraft:planks"], dark_oak_log: ["minecraft:dark_oak_log", "minecraft:log2", "minecraft:oak_log"],
+  dark_oak_fence: ["minecraft:dark_oak_fence", "minecraft:oak_fence", "minecraft:fence"],
+  white_concrete: ["minecraft:white_concrete", "minecraft:white_wool", "minecraft:wool"], red_concrete: ["minecraft:red_concrete", "minecraft:red_wool", "minecraft:wool"],
+  calcite: ["minecraft:calcite", "minecraft:quartz_block"], gold_block: ["minecraft:gold_block"],
+  polished_andesite: ["minecraft:polished_andesite", "minecraft:stone"], andesite: ["minecraft:andesite", "minecraft:stone"],
+  andesite_slab: ["minecraft:andesite_slab", "minecraft:polished_andesite_slab", "minecraft:polished_andesite"],
+  brick_slab: ["minecraft:stone_brick_slab", "minecraft:stone_bricks"],
+  deepslate_tiles: ["minecraft:deepslate_tiles", "minecraft:stone_bricks"], deepslate_tile_slab: ["minecraft:deepslate_tile_slab", "minecraft:deepslate_tiles"],
+  polished_blackstone: ["minecraft:polished_blackstone", "minecraft:obsidian"], froglight: ["minecraft:ochre_froglight", "minecraft:glowstone"],
+  soul_lantern: ["minecraft:soul_lantern", "minecraft:lantern"], gravel: ["minecraft:gravel"], bamboo: ["minecraft:bamboo"],
+  cherry_log: ["minecraft:cherry_log", "minecraft:oak_log"], cherry_leaves: ["minecraft:cherry_leaves", "minecraft:oak_leaves"],
+  pink_petals: ["minecraft:pink_petals", "minecraft:poppy", "minecraft:red_flower"],
+  tamahagane_node: ["ponce:tamahagane_node"],
 };
-const LEAVES = new Set(["oak_leaves", "birch_leaves", "spruce_leaves", "mangrove_leaves"]);
+const LEAVES = new Set(["oak_leaves", "birch_leaves", "spruce_leaves", "mangrove_leaves", "cherry_leaves"]);
 const resolved = new Map();
 
 /** Block permutation for a symbolic name. Leaves are made persistent so they never decay. */
@@ -383,6 +407,16 @@ function spawnTick() {
     const near = dim.getEntities({ location: p.location, maxDistance: SPAWN.range, families: ["ponce_mob"] })
       .filter((e) => !e.matches({ families: ["ponce_boss"] })).length;
     if (near >= SPAWN.cap) continue;
+    // Inside a building with stories (Floor 5's palace): spawn on the player's story, only where that story allows it
+    const story = g.storyAt?.(p.location);
+    if (story !== undefined) {
+      const spot = g.interiorSpawn?.(story, p.location);
+      if (spot && f.spawn.inside && isChunkBuilt(F.id, Math.floor(spot.x) >> 4, Math.floor(spot.z) >> 4)) {
+        const [id] = pickMob(f.spawn.inside);
+        dim.spawnEntity(id, spot);
+      }
+      continue;
+    }
     for (let attempt = 0; attempt < 4; attempt++) {
       const a = Math.random() * Math.PI * 2;
       const r = SPAWN.minDist + Math.random() * (SPAWN.maxDist - SPAWN.minDist);

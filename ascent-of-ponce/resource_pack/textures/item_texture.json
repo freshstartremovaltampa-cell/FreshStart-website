@@ -310,6 +310,72 @@
     },
     "ponce_smith_hammer": {
       "textures": "textures/items/smith_hammer"
+    },
+    "ponce_tamahagane_longsword": {
+      "textures": "textures/items/weapons/tamahagane_longsword"
+    },
+    "ponce_tamahagane_tanto": {
+      "textures": "textures/items/weapons/tamahagane_tanto"
+    },
+    "ponce_tamahagane_rapier": {
+      "textures": "textures/items/weapons/tamahagane_rapier"
+    },
+    "ponce_tamahagane_kanabo": {
+      "textures": "textures/items/weapons/tamahagane_kanabo"
+    },
+    "ponce_tamahagane_ono": {
+      "textures": "textures/items/weapons/tamahagane_ono"
+    },
+    "ponce_tamahagane_yari": {
+      "textures": "textures/items/weapons/tamahagane_yari"
+    },
+    "ponce_tamahagane_katana": {
+      "textures": "textures/items/weapons/tamahagane_katana"
+    },
+    "ponce_tamahagane_nodachi": {
+      "textures": "textures/items/weapons/tamahagane_nodachi"
+    },
+    "ponce_raw_tamahagane": {
+      "textures": "textures/items/raw_tamahagane"
+    },
+    "ponce_tamahagane_ingot": {
+      "textures": "textures/items/tamahagane_ingot"
+    },
+    "ponce_washi_paper": {
+      "textures": "textures/items/washi_paper"
+    },
+    "ponce_lantern_ember": {
+      "textures": "textures/items/lantern_ember"
+    },
+    "ponce_sickle_claw": {
+      "textures": "textures/items/sickle_claw"
+    },
+    "ponce_tanuki_leaf": {
+      "textures": "textures/items/tanuki_leaf"
+    },
+    "ponce_fox_tail": {
+      "textures": "textures/items/fox_tail"
+    },
+    "ponce_kappa_scale": {
+      "textures": "textures/items/kappa_scale"
+    },
+    "ponce_tengu_feather": {
+      "textures": "textures/items/tengu_feather"
+    },
+    "ponce_oni_horn": {
+      "textures": "textures/items/oni_horn"
+    },
+    "ponce_kitsune_mask": {
+      "textures": "textures/items/kitsune_mask"
+    },
+    "ponce_kappa_cuirass": {
+      "textures": "textures/items/kappa_cuirass"
+    },
+    "ponce_tengu_hakama": {
+      "textures": "textures/items/tengu_hakama"
+    },
+    "ponce_oni_greaves": {
+      "textures": "textures/items/oni_greaves"
     }
   }
 }

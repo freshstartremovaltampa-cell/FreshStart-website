@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ponce:tamahagane_ingot",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "ponce_tamahagane_ingot",
+      "minecraft:display_name": {
+        "value": "\u00a7fTamahagane Ingot"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

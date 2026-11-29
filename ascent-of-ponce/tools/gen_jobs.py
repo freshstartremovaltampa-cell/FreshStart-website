@@ -21,6 +21,8 @@ ORES = [
     ("glimmer_silver", "Glimmer Silver", 12, "iron", 50, 120, (205, 212, 228), (255, 255, 255), "#C8D0E0", (-64, 16), 3),
     # Floor 3 only (0 veins = no overworld generation; the floor generator places it)
     ("stormsteel", "Stormsteel", 16, "iron", 80, 150, (80, 120, 168), (190, 236, 255), "#5078A8", (0, 0), 0),
+    # Floor 5 only: iron-sand steel for Tier IV weapons
+    ("tamahagane", "Tamahagane", 20, "diamond", 110, 180, (40, 40, 48), (220, 226, 240), "#3A3A46", (0, 0), 0),
 ]
 PICKAXE_TIERS = ["wooden", "golden", "stone", "iron", "diamond", "netherite"]  # golden counts as wooden-level
 

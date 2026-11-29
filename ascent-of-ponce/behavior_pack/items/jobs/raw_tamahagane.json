@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ponce:raw_tamahagane",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "ponce_raw_tamahagane",
+      "minecraft:display_name": {
+        "value": "\u00a7fRaw Tamahagane"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

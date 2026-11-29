@@ -1,0 +1,45 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ponce:oni_greaves",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "ponce_oni_greaves",
+      "minecraft:display_name": {
+        "value": "\u00a7cOni-Iron Greaves"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:wearable": {
+        "slot": "slot.armor.feet",
+        "protection": 3
+      },
+      "minecraft:durability": {
+        "max_durability": 560
+      },
+      "minecraft:enchantable": {
+        "slot": "armor_feet",
+        "value": 15
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "ponce:tamahagane_ingot"
+            ],
+            "repair_amount": 186
+          }
+        ]
+      },
+      "minecraft:tags": {
+        "tags": [
+          "ponce:yokai_regalia",
+          "ponce:armor_feet"
+        ]
+      }
+    }
+  }
+}

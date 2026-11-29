@@ -24,6 +24,11 @@ const COLORS = {
   short_grass: [90, 150, 60], fern: [70, 130, 60], poppy: [200, 40, 40], dandelion: [240, 220, 40], cornflower: [80, 100, 220],
   oxeye_daisy: [240, 240, 230], azure_bluet: [220, 230, 250],
   snow: [240, 244, 250], snow_layer: [236, 242, 250], ice: [150, 190, 240], packed_ice: [140, 180, 230],
+  dark_oak_planks: [66, 43, 20], dark_oak_log: [60, 46, 30], dark_oak_fence: [70, 48, 26], white_concrete: [226, 228, 228], red_concrete: [160, 36, 36],
+  calcite: [224, 226, 220], gold_block: [246, 208, 62], polished_andesite: [134, 138, 136], andesite: [136, 136, 136], andesite_slab: [136, 136, 136],
+  brick_slab: [122, 122, 122], deepslate_tiles: [54, 54, 58], deepslate_tile_slab: [60, 60, 64], polished_blackstone: [52, 48, 56], froglight: [250, 236, 170],
+  soul_lantern: [90, 200, 230], gravel: [130, 126, 124], bamboo: [110, 150, 50], cherry_log: [70, 40, 46], cherry_leaves: [236, 170, 200], pink_petals: [240, 180, 210],
+  red_wool: [180, 40, 40], tamahagane_node: [50, 50, 60], mangrove_planks: [118, 54, 48],
 };
 const blocks = new Map();
 const set = (k, x, y, z) => (k === "air" ? blocks.delete(`${x},${y},${z}`) : blocks.set(`${x},${y},${z}`, k));

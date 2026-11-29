@@ -1,0 +1,45 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ponce:kappa_cuirass",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "ponce_kappa_cuirass",
+      "minecraft:display_name": {
+        "value": "\u00a7aKappa Shell Cuirass"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:wearable": {
+        "slot": "slot.armor.chest",
+        "protection": 8
+      },
+      "minecraft:durability": {
+        "max_durability": 640
+      },
+      "minecraft:enchantable": {
+        "slot": "armor_torso",
+        "value": 15
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "ponce:tamahagane_ingot"
+            ],
+            "repair_amount": 213
+          }
+        ]
+      },
+      "minecraft:tags": {
+        "tags": [
+          "ponce:yokai_regalia",
+          "ponce:armor_chest"
+        ]
+      }
+    }
+  }
+}

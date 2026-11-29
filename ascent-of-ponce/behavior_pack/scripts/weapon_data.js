@@ -1059,6 +1059,294 @@ export const WEAPON_DEFS = {
       ]
     }
   },
+  "ponce:tamahagane_longsword": {
+    "name": "Tamahagane Longsword",
+    "type": "sword",
+    "tier": 5,
+    "damage": 16,
+    "durability": 1500,
+    "req": {
+      "level": 28,
+      "stats": {
+        "str": 22,
+        "dex": 22
+      }
+    },
+    "forge": {
+      "smithing": 22,
+      "xp": 220,
+      "slots": 3,
+      "materials": [
+        {
+          "item": "ponce:tamahagane_ingot",
+          "count": 3
+        },
+        {
+          "item": "ponce:stormsteel_ingot",
+          "count": 1
+        },
+        {
+          "item": "ponce:sickle_claw",
+          "count": 2
+        }
+      ]
+    }
+  },
+  "ponce:tamahagane_tanto": {
+    "name": "Tamahagane Tanto",
+    "type": "dagger",
+    "tier": 5,
+    "damage": 12,
+    "durability": 1500,
+    "req": {
+      "level": 28,
+      "stats": {
+        "dex": 32,
+        "agi": 12
+      }
+    },
+    "forge": {
+      "smithing": 22,
+      "xp": 220,
+      "slots": 3,
+      "materials": [
+        {
+          "item": "ponce:tamahagane_ingot",
+          "count": 2
+        },
+        {
+          "item": "ponce:stormsteel_ingot",
+          "count": 1
+        },
+        {
+          "item": "ponce:washi_paper",
+          "count": 2
+        },
+        {
+          "item": "ponce:sickle_claw",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "ponce:tamahagane_rapier": {
+    "name": "Tamahagane Rapier",
+    "type": "rapier",
+    "tier": 5,
+    "damage": 15,
+    "durability": 1500,
+    "req": {
+      "level": 28,
+      "stats": {
+        "dex": 32,
+        "agi": 12
+      }
+    },
+    "forge": {
+      "smithing": 22,
+      "xp": 220,
+      "slots": 3,
+      "materials": [
+        {
+          "item": "ponce:tamahagane_ingot",
+          "count": 3
+        },
+        {
+          "item": "ponce:stormsteel_ingot",
+          "count": 1
+        },
+        {
+          "item": "ponce:washi_paper",
+          "count": 2
+        },
+        {
+          "item": "ponce:lantern_ember",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "ponce:tamahagane_kanabo": {
+    "name": "Tamahagane Kanabo",
+    "type": "hammer",
+    "tier": 5,
+    "damage": 20,
+    "durability": 1500,
+    "req": {
+      "level": 28,
+      "stats": {
+        "str": 34,
+        "vit": 10
+      }
+    },
+    "forge": {
+      "smithing": 22,
+      "xp": 220,
+      "slots": 3,
+      "materials": [
+        {
+          "item": "ponce:tamahagane_ingot",
+          "count": 4
+        },
+        {
+          "item": "ponce:stormsteel_ingot",
+          "count": 1
+        },
+        {
+          "item": "ponce:tanuki_leaf",
+          "count": 3
+        }
+      ]
+    }
+  },
+  "ponce:tamahagane_ono": {
+    "name": "Tamahagane Ono",
+    "type": "axe",
+    "tier": 5,
+    "damage": 19,
+    "durability": 1500,
+    "req": {
+      "level": 28,
+      "stats": {
+        "str": 28,
+        "vit": 16
+      }
+    },
+    "forge": {
+      "smithing": 22,
+      "xp": 220,
+      "slots": 3,
+      "materials": [
+        {
+          "item": "ponce:tamahagane_ingot",
+          "count": 3
+        },
+        {
+          "item": "ponce:stormsteel_ingot",
+          "count": 1
+        },
+        {
+          "item": "ponce:sickle_claw",
+          "count": 2
+        },
+        {
+          "item": "ponce:tanuki_leaf",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "ponce:tamahagane_yari": {
+    "name": "Tamahagane Yari",
+    "type": "spear",
+    "tier": 5,
+    "damage": 16,
+    "durability": 1500,
+    "req": {
+      "level": 28,
+      "stats": {
+        "agi": 28,
+        "str": 16
+      }
+    },
+    "forge": {
+      "smithing": 22,
+      "xp": 220,
+      "slots": 3,
+      "materials": [
+        {
+          "item": "ponce:tamahagane_ingot",
+          "count": 2
+        },
+        {
+          "item": "ponce:stormsteel_ingot",
+          "count": 1
+        },
+        {
+          "item": "ponce:lantern_ember",
+          "count": 2
+        },
+        {
+          "item": "ponce:sickle_claw",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "ponce:tamahagane_katana": {
+    "name": "Tamahagane Katana",
+    "type": "katana",
+    "tier": 5,
+    "damage": 17,
+    "durability": 1500,
+    "req": {
+      "level": 28,
+      "stats": {
+        "dex": 26,
+        "agi": 18
+      }
+    },
+    "forge": {
+      "smithing": 22,
+      "xp": 220,
+      "slots": 3,
+      "materials": [
+        {
+          "item": "ponce:tamahagane_ingot",
+          "count": 3
+        },
+        {
+          "item": "ponce:stormsteel_ingot",
+          "count": 1
+        },
+        {
+          "item": "ponce:sickle_claw",
+          "count": 2
+        },
+        {
+          "item": "ponce:lantern_ember",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "ponce:tamahagane_nodachi": {
+    "name": "Tamahagane Nodachi",
+    "type": "greatsword",
+    "tier": 5,
+    "damage": 24,
+    "durability": 1500,
+    "req": {
+      "level": 28,
+      "stats": {
+        "str": 34,
+        "vit": 12
+      }
+    },
+    "forge": {
+      "smithing": 22,
+      "xp": 220,
+      "slots": 3,
+      "materials": [
+        {
+          "item": "ponce:tamahagane_ingot",
+          "count": 5
+        },
+        {
+          "item": "ponce:stormsteel_ingot",
+          "count": 1
+        },
+        {
+          "item": "ponce:tanuki_leaf",
+          "count": 3
+        },
+        {
+          "item": "ponce:sickle_claw",
+          "count": 2
+        }
+      ]
+    }
+  },
   "ponce:mireblade": {
     "name": "Mireblade",
     "type": "sword",
@@ -1396,6 +1684,54 @@ export const INFUSIONS = {
     "name": "Frozen Heart",
     "cost": 1,
     "damage": 3.5,
+    "crit": 0.05
+  },
+  "ponce:washi_paper": {
+    "name": "Washi Wrap",
+    "cost": 3,
+    "swing": -0.15,
+    "durability": -0.05
+  },
+  "ponce:lantern_ember": {
+    "name": "Lantern Ember",
+    "cost": 2,
+    "damage": 1,
+    "crit": 0.04
+  },
+  "ponce:sickle_claw": {
+    "name": "Sickle Claw",
+    "cost": 2,
+    "damage": 1.5,
+    "swing": -0.05
+  },
+  "ponce:tanuki_leaf": {
+    "name": "Tanuki Leaf",
+    "cost": 3,
+    "durability": 0.4,
+    "crit": 0.03
+  },
+  "ponce:fox_tail": {
+    "name": "Foxfire Tail",
+    "cost": 1,
+    "crit": 0.1,
+    "swing": -0.05
+  },
+  "ponce:kappa_scale": {
+    "name": "Kappa Scale",
+    "cost": 1,
+    "damage": 1,
+    "durability": 0.6
+  },
+  "ponce:tengu_feather": {
+    "name": "Tengu Feather",
+    "cost": 1,
+    "swing": -0.2,
+    "crit": 0.05
+  },
+  "ponce:oni_horn": {
+    "name": "Oni Horn",
+    "cost": 1,
+    "damage": 4,
     "crit": 0.05
   },
   "relic:hydras_eye": {

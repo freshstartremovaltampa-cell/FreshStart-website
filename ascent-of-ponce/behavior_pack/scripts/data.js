@@ -25,6 +25,7 @@ function freshData() {
     foodBuff: null, // { name, stats, until (world absolute time) }
     starter: null, // id of the Wayfarer's weapon chosen on first login
     relicDrops: {}, // guardian id -> how many relics it has dropped for this player
+    yokai: {}, // Floor 5: yokai key (kitsune, kappa, tengu, oni) -> times defeated
     quests: { active: {}, done: {} }, // active: { id: { p: [progress per objective] } }, done: { id: times }
     col: 0, // currency
     highestFloor: 1,

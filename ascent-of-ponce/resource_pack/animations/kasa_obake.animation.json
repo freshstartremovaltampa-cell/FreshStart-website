@@ -1,0 +1,24 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.ponce.kasa_obake.hop": {
+      "loop": true,
+      "bones": {
+        "leg": {
+          "position": [
+            0,
+            "math.abs(math.sin(query.anim_time * 280)) * 3",
+            0
+          ]
+        },
+        "canopy": {
+          "rotation": [
+            0,
+            0,
+            "math.sin(query.anim_time * 140) * 6"
+          ]
+        }
+      }
+    }
+  }
+}

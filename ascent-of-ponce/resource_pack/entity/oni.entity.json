@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ponce:oni",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/oni"
+      },
+      "geometry": {
+        "default": "geometry.ponce.oni"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "animations": {
+        "walk": "animation.ponce.oni.walk",
+        "raise": "animation.ponce.oni.raise",
+        "slam": "animation.ponce.oni.slam",
+        "roar": "animation.ponce.oni.roar",
+        "pose": "controller.animation.ponce.oni",
+        "look_at_target": "animation.common.look_at_target"
+      },
+      "scripts": {
+        "animate": [
+          "walk",
+          "pose",
+          "look_at_target"
+        ]
+      },
+      "spawn_egg": {
+        "base_color": "#BE3228",
+        "overlay_color": "#323238"
+      }
+    }
+  }
+}

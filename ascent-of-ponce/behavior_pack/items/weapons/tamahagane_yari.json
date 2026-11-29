@@ -1,0 +1,57 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ponce:tamahagane_yari",
+      "menu_category": {
+        "category": "equipment",
+        "group": "minecraft:itemGroup.name.sword"
+      }
+    },
+    "components": {
+      "minecraft:icon": "ponce_tamahagane_yari",
+      "minecraft:display_name": {
+        "value": "\u00a76Tamahagane Yari"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": {
+        "value": true
+      },
+      "minecraft:damage": {
+        "value": 16
+      },
+      "minecraft:enchantable": {
+        "slot": "sword",
+        "value": 14
+      },
+      "minecraft:can_destroy_in_creative": {
+        "value": false
+      },
+      "minecraft:cooldown": {
+        "category": "ponce_skill",
+        "duration": 0.25
+      },
+      "minecraft:tags": {
+        "tags": [
+          "ponce:spear",
+          "ponce:weapon",
+          "ponce:weapon_tier_5",
+          "ponce:tier_iron"
+        ]
+      },
+      "minecraft:durability": {
+        "max_durability": 1500
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "minecraft:iron_ingot"
+            ],
+            "repair_amount": 375
+          }
+        ]
+      }
+    }
+  }
+}

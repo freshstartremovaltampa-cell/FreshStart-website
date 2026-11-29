@@ -1,0 +1,176 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.ponce.kitsune.walk": {
+      "loop": true,
+      "bones": {
+        "leg0": {
+          "rotation": [
+            "math.cos(query.modified_distance_moved * 38.17) * 45 * query.modified_move_speed",
+            0,
+            0
+          ]
+        },
+        "leg3": {
+          "rotation": [
+            "math.cos(query.modified_distance_moved * 38.17) * 45 * query.modified_move_speed",
+            0,
+            0
+          ]
+        },
+        "leg1": {
+          "rotation": [
+            "-math.cos(query.modified_distance_moved * 38.17) * 45 * query.modified_move_speed",
+            0,
+            0
+          ]
+        },
+        "leg2": {
+          "rotation": [
+            "-math.cos(query.modified_distance_moved * 38.17) * 45 * query.modified_move_speed",
+            0,
+            0
+          ]
+        },
+        "tail0": {
+          "rotation": [
+            "math.sin(query.anim_time * 90 + 0) * 8",
+            "math.sin(query.anim_time * 70 + 0) * 6",
+            0
+          ]
+        },
+        "tail1": {
+          "rotation": [
+            "math.sin(query.anim_time * 90 + 40) * 8",
+            "math.sin(query.anim_time * 70 + 30) * 6",
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            "math.sin(query.anim_time * 90 + 80) * 8",
+            "math.sin(query.anim_time * 70 + 60) * 6",
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            "math.sin(query.anim_time * 90 + 120) * 8",
+            "math.sin(query.anim_time * 70 + 90) * 6",
+            0
+          ]
+        },
+        "tail4": {
+          "rotation": [
+            "math.sin(query.anim_time * 90 + 160) * 8",
+            "math.sin(query.anim_time * 70 + 120) * 6",
+            0
+          ]
+        },
+        "tail5": {
+          "rotation": [
+            "math.sin(query.anim_time * 90 + 200) * 8",
+            "math.sin(query.anim_time * 70 + 150) * 6",
+            0
+          ]
+        },
+        "tail6": {
+          "rotation": [
+            "math.sin(query.anim_time * 90 + 240) * 8",
+            "math.sin(query.anim_time * 70 + 180) * 6",
+            0
+          ]
+        },
+        "tail7": {
+          "rotation": [
+            "math.sin(query.anim_time * 90 + 280) * 8",
+            "math.sin(query.anim_time * 70 + 210) * 6",
+            0
+          ]
+        },
+        "tail8": {
+          "rotation": [
+            "math.sin(query.anim_time * 90 + 320) * 8",
+            "math.sin(query.anim_time * 70 + 240) * 6",
+            0
+          ]
+        }
+      }
+    },
+    "animation.ponce.kitsune.cast": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "rotation": [
+            -30,
+            0,
+            0
+          ]
+        },
+        "tail0": {
+          "rotation": [
+            -25,
+            -24,
+            0
+          ]
+        },
+        "tail1": {
+          "rotation": [
+            -25,
+            -18,
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            -25,
+            -12,
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            -25,
+            -6,
+            0
+          ]
+        },
+        "tail4": {
+          "rotation": [
+            -25,
+            0,
+            0
+          ]
+        },
+        "tail5": {
+          "rotation": [
+            -25,
+            6,
+            0
+          ]
+        },
+        "tail6": {
+          "rotation": [
+            -25,
+            12,
+            0
+          ]
+        },
+        "tail7": {
+          "rotation": [
+            -25,
+            18,
+            0
+          ]
+        },
+        "tail8": {
+          "rotation": [
+            -25,
+            24,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ponce:lantern_ember",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "ponce_lantern_ember",
+      "minecraft:display_name": {
+        "value": "\u00a76Lantern Ember"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

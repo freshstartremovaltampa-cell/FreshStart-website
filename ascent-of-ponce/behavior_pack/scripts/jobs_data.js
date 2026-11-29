@@ -36,6 +36,15 @@ export const ORES = {
     "xp": 80,
     "regen": 150,
     "drop": "ponce:raw_stormsteel"
+  },
+  "ponce:tamahagane_node": {
+    "key": "tamahagane",
+    "name": "Tamahagane",
+    "level": 20,
+    "pickaxe": "diamond",
+    "xp": 110,
+    "regen": 180,
+    "drop": "ponce:raw_tamahagane"
   }
 };
 

@@ -397,11 +397,62 @@ Lv 28, 3400 HP, a towering giant with a frosted beard and an ice-headed club. Tu
 - **Enrage** (below 25%): faster, hits for 18, icicles and breath come more often.
 - **Rewards**: Floor 4 cleared (opening its Stair Gate), +550 Col, 2200 EXP and +22 mastery to the killer, plus a **Frozen Heart** (the strongest infusion yet), frost shards, essence and pelts. After the fight the braziers relight and the Chill lifts.
 
+## Floor 5: the Palace of a Hundred Yokai
+Unlocked by beating the Frost Giant (the Frozen Cirque's gate now leads here). Recommended level: about 28-34. This floor is hard on purpose.
+- **No town**: you arrive in a courtyard below a ten-story **pagoda palace** on a stone terrace: tier on tier of red timber and white plaster under flared dark-tile eaves with upturned corners, a gilded finial on top, and a grand stair up to the doors. Around it: cherry trees, bamboo groves, koi ponds, torii gates over the path and stone lanterns.
+- **Inside, story by story** (each story is reached by a stairway in its own shaft):
+
+  | Story | What's there |
+  |---|---|
+  | 1 | **Entrance hall** (safe): Sayo the Shrine Keeper, Bram's forge, Pip's pot, Wren's stall |
+  | 2, 3 | **Mazes** of paper-and-timber corridors, full of yokai |
+  | 4 | **Kasumi, the Nine-Tailed Kitsune** (yokai hall: nothing else spawns) |
+  | 5, 6 | Mazes |
+  | 7 | **Mizuchi, the River Kappa** (yokai hall, with a shallow pool) |
+  | 8 | Maze |
+  | 9 | **Hayate, the Mountain Tengu** (yokai hall) |
+  | 10 | **Akagane, the Oni Warlord**: the floor guardian's throne room, and the Stair Gate |
+
+  Every maze always connects the stair you came up to the stair onward. Yokai spawn only on the maze stories; the halls hold only their yokai (anything that wanders in is driven out).
+- **Calling a yokai**: step onto the seal in the middle of its hall. The **Oni only answers someone who has defeated all three** yokai.
+- **Creatures** (Japanese folklore):
+
+  | Creature | Lv | Where | Notes | Drops |
+  |---|---|---|---|---|
+  | Kasa-obake | 28 | palace, gardens | a one-eyed umbrella that hops at you | Washi Paper |
+  | Chochin-obake | 29 | palace, gardens at night | a glowing paper-lantern ghost: its touch sets you alight | Lantern Ember |
+  | Kamaitachi | 30 | palace, gardens | sickle-clawed weasels, fast, in pairs: their cuts bleed | Sickle Claw |
+  | Tanuki | 30 | gardens | 160 HP; its belly-bump sends you flying | Tanuki Leaf |
+
+### The three yokai and the Oni
+- **Kasumi, the Nine-Tailed Kitsune** (Lv 30, 1600 HP): foxfire gathers under every fighter (move!) and bursts, setting you alight; she blinks around her hall; at 70% and 35% she splits into **foxfire illusions**. Only the real fox trails blue flame; striking an illusion makes it burst.
+- **Mizuchi, the River Kappa** (Lv 31, 1800 HP): the water in the dish on his head makes him **shrug off 80% of every blow**. But a kappa can't refuse a bow: **crouch in front of him** and he bows back, spilling the water and leaving him open for 7 s, until he refills it. He spins in his shell, and drags the farthest fighter through the water to him.
+- **Hayate, the Mountain Tengu** (Lv 32, 1700 HP): flies. His fan's **gust** throws back everyone in front of him; **feather volleys** rain on marked circles; and he **dives** at a marked spot, then lies **stunned** on the floor for 4 s, taking **double damage**.
+- **Akagane, the Oni Warlord** (Lv 34, 4500 HP, the floor guardian): **kanabo slams** crush the area in front of him; he **charges**; his **roar** slows and weakens. Below half health he lights the four oil lanterns and **rings of fire** roll out across the hall: **jump** as they pass. Enraged below 25%.
+- **Rewards**: each yokai's first defeat gives a piece of the **Yokai Regalia** (later defeats: 25% chance), Col, and its own infusion material. The Oni clears Floor 5 (opening the Stair Gate), gives the last piece, Oni Horns and Tamahagane.
+
+### The Yokai Regalia (armor set)
+| Piece | From | Armor |
+|---|---|---|
+| Kitsune Mask (helmet) | Kasumi | 3 |
+| Kappa Shell Cuirass (chestplate) | Mizuchi | 8 |
+| Tengu Hakama (leggings) | Hayate | 6 |
+| Oni-Iron Greaves (boots) | Akagane | 3 |
+
+- **2 pieces**: Speed I.
+- **All 4, "Night Parade of a Hundred Yokai"**: Resistance I, **+10% damage**, and the **Spirit Ward**: when a hit drops you below 30% health, foxfire bursts from you, hurling back and burning nearby enemies, and you heal 8 HP. Once a minute.
+- Repaired with Tamahagane Ingots.
+
+### Tamahagane and Tier IV
+- **Tamahagane** ore (Mining 20, diamond pickaxe; Wren now sells one at Mining 20) is found in outcrops across the palace gardens, alongside Stormsteel and Glimmer Silver.
+- **Tier IV weapons**: Tamahagane plus a Stormsteel fitting plus Floor 5 drops, Smithing 22, Lv 28, **3 infusion slots**, 1500 durability. About a third stronger than Tier III. There's a Tamahagane Katana, Nodachi, Kanabo, Yari, Ono and Tanto among them.
+- **New infusions**: Washi Wrap, Lantern Ember, Sickle Claw, Tanuki Leaf, and the yokai's own Foxfire Tail, Kappa Scale, Tengu Feather and Oni Horn (the strongest yet).
+- **Quests** (Sayo): eight, including one per yokai and the Elite "The Oni's Throne" (a Masterwork **Tier IV** with Oni Horn, Foxfire Tail and Tengu Feather), plus a repeatable Palace Patrol.
+
 ## Roadmap
-5. Floors (part 5):
-   - Floor 5: the Canyon Badlands, the toughest so far, with a high-defense, high-health, poisonous scorpion guardian
+5. Floors (part 6):
+   - Floor 6: the Canyon Badlands, with a high-defense, high-health, poisonous scorpion guardian
    - hydra-kind return as regular floor mobs around Floor 15
-6. A Tier IV metal around Floors 4-5 (the diamond pickaxe unlocks with it, at Mining 20)
 
 ## Layout
 ```
@@ -434,6 +485,9 @@ behavior_pack/
     gamerules.js      world defaults applied once per world (Keep Inventory on)
     floor4_gen.js     Floor 4 layout: frozen peaks, Frosthollow, the Frozen Cirque (pure code)
     frostgiant.js     Floor 4 guardian fight (Chill, braziers, icicles, breath)
+    floor5_gen.js     Floor 5 layout: the ten-story palace, its mazes and halls, the gardens (pure code)
+    yokai.js          Floor 5: the yokai seals, the Kitsune, Kappa, Tengu and Oni fights, the lesser yokai's bites
+    armor.js          the Yokai Regalia set effects
     thunderhoof.js    Floor 3 guardian fight
     inventory.js, ui.js  shared helpers
     mobs.js           mole ambush, golemite weaknesses
@@ -450,6 +504,7 @@ tools/gen_floor2_mobs.py  generates the Floor 2 creatures, the hydra, drops, lur
 tools/gen_floor3_mobs.py  generates the Floor 3 creatures, Thunderhoof, drops and the Thunder Call
 tools/gen_floor4_mobs.py  generates the Floor 4 creatures, the Frost Giant, drops and the Frost Sigil
 tools/gen_displays.py     generates the work displays shown on the forge and pot while you work
+tools/gen_floor5_mobs.py  generates the Floor 5 yokai, the four bosses and the Yokai Regalia armor
 tools/preview_floor.mjs   renders a floor's data from the real generator for previews
 tests/                run ./tests/run.sh (needs Node) to simulate gameplay against mock APIs
 ```

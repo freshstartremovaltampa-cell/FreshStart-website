@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ponce:tengu",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/tengu"
+      },
+      "geometry": {
+        "default": "geometry.ponce.tengu"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "animations": {
+        "fly": "animation.ponce.tengu.fly",
+        "dive": "animation.ponce.tengu.dive",
+        "gust": "animation.ponce.tengu.gust",
+        "grounded": "animation.ponce.tengu.grounded",
+        "pose": "controller.animation.ponce.tengu",
+        "look_at_target": "animation.common.look_at_target"
+      },
+      "scripts": {
+        "animate": [
+          "fly",
+          "pose",
+          "look_at_target"
+        ]
+      },
+      "spawn_egg": {
+        "base_color": "#BE2828",
+        "overlay_color": "#1E1E24"
+      }
+    }
+  }
+}

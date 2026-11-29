@@ -20,6 +20,10 @@
     "sound": "stone",
     "textures": "ponce_stormsteel_node"
   },
+  "ponce:tamahagane_node": {
+    "sound": "stone",
+    "textures": "ponce_tamahagane_node"
+  },
   "ponce:depleted_node": {
     "sound": "stone",
     "textures": "ponce_depleted_node"

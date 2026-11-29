@@ -1,0 +1,102 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.ponce.tengu.fly": {
+      "loop": true,
+      "bones": {
+        "wing_l": {
+          "rotation": [
+            0,
+            "-20 + math.sin(query.anim_time * 400) * 25",
+            0
+          ]
+        },
+        "wing_r": {
+          "rotation": [
+            0,
+            "20 - math.sin(query.anim_time * 400) * 25",
+            0
+          ]
+        },
+        "leg0": {
+          "rotation": [
+            15,
+            0,
+            0
+          ]
+        },
+        "leg1": {
+          "rotation": [
+            10,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.ponce.tengu.dive": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "rotation": [
+            70,
+            0,
+            0
+          ]
+        },
+        "wing_l": {
+          "rotation": [
+            0,
+            -70,
+            0
+          ]
+        },
+        "wing_r": {
+          "rotation": [
+            0,
+            70,
+            0
+          ]
+        }
+      }
+    },
+    "animation.ponce.tengu.gust": {
+      "loop": true,
+      "bones": {
+        "arm_r": {
+          "rotation": [
+            "-90 + math.sin(query.anim_time * 600) * 60",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.ponce.tengu.grounded": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "rotation": [
+            25,
+            0,
+            0
+          ]
+        },
+        "wing_l": {
+          "rotation": [
+            0,
+            30,
+            -40
+          ]
+        },
+        "wing_r": {
+          "rotation": [
+            0,
+            -30,
+            40
+          ]
+        }
+      }
+    }
+  }
+}

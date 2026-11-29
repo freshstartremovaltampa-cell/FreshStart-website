@@ -1,0 +1,40 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.ponce.kappa": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "transitions": [
+            {
+              "bow": "query.property('ponce:pose') == 1"
+            },
+            {
+              "spin": "query.property('ponce:pose') == 2"
+            }
+          ]
+        },
+        "bow": {
+          "animations": [
+            "bow"
+          ],
+          "transitions": [
+            {
+              "idle": "query.property('ponce:pose') != 1"
+            }
+          ]
+        },
+        "spin": {
+          "animations": [
+            "spin"
+          ],
+          "transitions": [
+            {
+              "idle": "query.property('ponce:pose') != 2"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

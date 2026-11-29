@@ -41,8 +41,9 @@ def jitter(color, amount=14):
 
 def fill(img, x, y, w, h, color, noise=14):
     px = img.load()
-    for j in range(y, y + h):
-        for i in range(x, x + w):
+    x, y, w, h = int(x), int(y), int(round(w)), int(round(h))
+    for j in range(max(0, y), min(img.height, y + h)):
+        for i in range(max(0, x), min(img.width, x + w)):
             px[i, j] = jitter(color, noise)
 
 

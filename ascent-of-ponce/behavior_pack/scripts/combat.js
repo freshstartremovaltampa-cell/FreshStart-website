@@ -4,6 +4,7 @@
 //   -> weapon-type trait -> passive skills -> crit -> apply -> after-effects
 // Also handles kill XP/mastery, stances, dodges and bleed ticks.
 
+import { armorDamageBonus } from "./armor.js";
 import { world, system, EntityDamageCause, EquipmentSlot } from "@minecraft/server";
 import {
   MASTERY_GAIN, MIN_SWING_DAMAGE, MOBS, MOB_XP, PASSIVE_XP_MULTIPLIER, SPLASH, STAT_EFFECTS,
@@ -129,7 +130,7 @@ function resolveHit(player, target, damage, { skill = false, direct = false } = 
 
   // Ponce weapons: quality and infusions scale the hit relative to the weapon's base damage
   const bonus = weaponBonus(item);
-  let mult = damageMultiplier(data, weapon) * (def ? effectiveDamage(item) / def.damage : 1);
+  let mult = damageMultiplier(data, weapon) * (def ? effectiveDamage(item) / def.damage : 1) * armorDamageBonus(player);
 
   if (def && !meetsWeaponReq(data, def)) {
     if (def.tier === 3) {

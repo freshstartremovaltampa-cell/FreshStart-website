@@ -119,6 +119,16 @@ export const MOBS = {
   "ponce:rime_troll": { name: "Rime Troll", level: 24, xp: 140 },
   "ponce:ice_wraith": { name: "Ice Wraith", level: 25, xp: 85 },
   "ponce:frost_giant": { name: "Rimegrasp, the Frost Giant", level: 28, xp: 2200, mastery: 22, boss: true },
+  // Floor 5: the Palace of a Hundred Yokai
+  "ponce:kasa_obake": { name: "Kasa-obake", level: 28, xp: 95 },
+  "ponce:chochin_obake": { name: "Chochin-obake", level: 29, xp: 90 },
+  "ponce:kamaitachi": { name: "Kamaitachi", level: 30, xp: 105 },
+  "ponce:tanuki": { name: "Tanuki", level: 30, xp: 150 },
+  "ponce:kitsune": { name: "Kasumi, the Nine-Tailed Kitsune", level: 30, xp: 1400, mastery: 14, boss: true },
+  "ponce:kitsune_illusion": { name: "Foxfire Illusion", level: 30, xp: 0 },
+  "ponce:kappa": { name: "Mizuchi, the River Kappa", level: 31, xp: 1500, mastery: 15, boss: true },
+  "ponce:tengu": { name: "Hayate, the Mountain Tengu", level: 32, xp: 1600, mastery: 16, boss: true },
+  "ponce:oni": { name: "Akagane, the Oni Warlord", level: 34, xp: 3200, mastery: 26, boss: true },
 };
 
 // XP from kills. Anything not listed falls back to its max health.

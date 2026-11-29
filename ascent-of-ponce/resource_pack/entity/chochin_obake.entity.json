@@ -1,0 +1,34 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ponce:chochin_obake",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/chochin_obake"
+      },
+      "geometry": {
+        "default": "geometry.ponce.chochin_obake"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "animations": {
+        "float": "animation.ponce.chochin_obake.float",
+        "look_at_target": "animation.common.look_at_target"
+      },
+      "scripts": {
+        "animate": [
+          "float",
+          "look_at_target"
+        ]
+      },
+      "spawn_egg": {
+        "base_color": "#FAC86E",
+        "overlay_color": "#DC323C"
+      }
+    }
+  }
+}

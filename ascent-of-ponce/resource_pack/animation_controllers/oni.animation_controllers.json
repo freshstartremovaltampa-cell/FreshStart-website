@@ -1,0 +1,53 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.ponce.oni": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "transitions": [
+            {
+              "raise": "query.property('ponce:pose') == 1"
+            },
+            {
+              "slam": "query.property('ponce:pose') == 2"
+            },
+            {
+              "roar": "query.property('ponce:pose') == 3"
+            }
+          ]
+        },
+        "raise": {
+          "animations": [
+            "raise"
+          ],
+          "transitions": [
+            {
+              "idle": "query.property('ponce:pose') != 1"
+            }
+          ]
+        },
+        "slam": {
+          "animations": [
+            "slam"
+          ],
+          "transitions": [
+            {
+              "idle": "query.property('ponce:pose') != 2"
+            }
+          ]
+        },
+        "roar": {
+          "animations": [
+            "roar"
+          ],
+          "transitions": [
+            {
+              "idle": "query.property('ponce:pose') != 3"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

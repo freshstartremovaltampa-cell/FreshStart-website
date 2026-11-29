@@ -31,6 +31,7 @@ export const FLOOR2_MOBS = ["ponce:bog_frog", "ponce:will_o_wisp", "ponce:mire_s
 
 export const FLOOR3_MOBS = ["ponce:highland_bull", "ponce:rock_lizard", "ponce:wind_sprite", "ponce:crag_hawk"];
 export const FLOOR4_MOBS = ["ponce:frost_wolf", "ponce:glacier_beetle", "ponce:rime_troll", "ponce:ice_wraith"];
+export const FLOOR5_MOBS = ["ponce:kasa_obake", "ponce:chochin_obake", "ponce:kamaitachi", "ponce:tanuki"];
 
 export const FLOOR1_MOBS = [
   "ponce:meadow_jelly", "ponce:thornback_hare", "ponce:field_wasp",
@@ -57,6 +58,10 @@ export const NPCS = {
   "ponce:npc_guide": {
     key: "guide", name: "Brenna, the Frostguide",
     greeting: "Stay close to the fires, climber. Up here the cold kills more people than the wolves do, and the wolves kill plenty. The giant in the Cirque is worse than both.",
+  },
+  "ponce:npc_shrine": {
+    key: "shrine", name: "Sayo, the Shrine Keeper",
+    greeting: "The palace above us was a shrine once. Now a hundred yokai walk its halls, and three great ones guard the stair to the Oni's throne. Defeat them, and their spirits will arm you.",
   },
   "ponce:npc_merchant": {
     key: "merchant", name: "Wren, the Merchant",
@@ -218,6 +223,48 @@ export const QUESTS = [
     objectives: [{ type: "kill", target: FLOOR4_MOBS, count: 20, label: "Floor 4 creatures" }],
     rewards: { xp: 330, col: 140 } },
 
+  // ---------------- Sayo: the Palace of a Hundred Yokai (Floor 5) ----------------
+  { id: "paper_and_flame", giver: "shrine", difficulty: 2, name: "Paper and Flame",
+    desc: "Umbrellas that hop and lanterns that bite. The palace's lesser yokai are a nuisance, but a dangerous one. Clear some from the halls.",
+    requires: { floor: 5 },
+    objectives: [{ type: "kill", target: "ponce:kasa_obake", count: 10 }, { type: "kill", target: "ponce:chochin_obake", count: 10 }],
+    rewards: { xp: 900, col: 380, items: [["ponce:warming_broth", 2]] } },
+  { id: "sickle_wind", giver: "shrine", difficulty: 2, name: "The Sickle Wind",
+    desc: "The Kamaitachi strike so fast you only notice the cut afterwards. Bring me their claws.",
+    requires: { floor: 5 },
+    objectives: [{ type: "kill", target: "ponce:kamaitachi", count: 10 }, { type: "collect", item: "ponce:sickle_claw", count: 4 }],
+    rewards: { xp: 950, col: 400, items: [["ponce:tamahagane_ingot", 2]] } },
+  { id: "iron_sand", giver: "shrine", difficulty: 3, name: "Iron Sand",
+    desc: "The black ore in these gardens is tamahagane, the finest steel there is. You'll need Mining 20 and a diamond pick to take it.",
+    requires: { floor: 5, level: 28 },
+    objectives: [{ type: "mine", target: "ponce:tamahagane_node", count: 12 }],
+    rewards: { xp: 1500, col: 600, weapon: { kind: "masterwork_t3" }, jobXp: { mining: 600 } } },
+  { id: "fox_spirit", giver: "shrine", difficulty: 3, name: "The Fox's Game",
+    desc: "On the fourth floor waits Kasumi, the nine-tailed kitsune. Only one of the foxes you see is real.",
+    requires: { floor: 5, level: 28 },
+    objectives: [{ type: "boss", target: "ponce:kitsune", count: 1 }],
+    rewards: { xp: 1800, col: 700, items: [["ponce:tamahagane_ingot", 4]] } },
+  { id: "river_imp", giver: "shrine", difficulty: 3, name: "Manners for a Kappa",
+    desc: "Mizuchi the kappa guards the seventh floor. His strength is the water in the dish on his head. A kappa can't refuse a bow.",
+    requires: { floor: 5, level: 29, quests: ["fox_spirit"] },
+    objectives: [{ type: "boss", target: "ponce:kappa", count: 1 }],
+    rewards: { xp: 1900, col: 750, items: [["ponce:tamahagane_ingot", 4]] } },
+  { id: "mountain_crow", giver: "shrine", difficulty: 3, name: "Clip the Crow's Wings",
+    desc: "Hayate the tengu holds the ninth floor from the air. When he dives, make him regret landing.",
+    requires: { floor: 5, level: 30, quests: ["river_imp"] },
+    objectives: [{ type: "boss", target: "ponce:tengu", count: 1 }],
+    rewards: { xp: 2000, col: 800, items: [["ponce:tamahagane_ingot", 4]] } },
+  { id: "oni_warlord", giver: "shrine", difficulty: 4, name: "The Oni's Throne",
+    desc: "With all three spirits defeated, Akagane the Oni will face you on the palace's highest floor. Wear what the yokai gave you.",
+    requires: { floor: 5, level: 30, quests: ["mountain_crow"] },
+    objectives: [{ type: "boss", target: "ponce:oni", count: 1 }],
+    rewards: { xp: 4000, col: 1600, weapon: { kind: "masterwork_t4", infusions: ["ponce:oni_horn", "ponce:fox_tail", "ponce:tengu_feather"] } } },
+  { id: "palace_patrol", giver: "shrine", difficulty: 1, repeatable: true, name: "Palace Patrol (repeatable)",
+    desc: "The halls fill back up. Keep the yokai in check.",
+    requires: { floor: 5 },
+    objectives: [{ type: "kill", target: FLOOR5_MOBS, count: 20, label: "Floor 5 yokai" }],
+    rewards: { xp: 420, col: 180 } },
+
   // ---------------- Bram: mining and smithing ----------------
   { id: "first_ore", giver: "smith", difficulty: 1, name: "Copper First",
     desc: "Every smith starts with copper. Mine some Ember Copper and bring yourself back in one piece.",
@@ -317,6 +364,11 @@ export const SHOPS = {
     sell: [["ponce:frost_pelt", 10], ["ponce:wolf_fang", 12], ["ponce:glacier_shell", 14], ["ponce:frost_shard", 9],
       ["ponce:troll_tusk", 16], ["ponce:frost_essence", 12], ["ponce:frozen_heart", 160]],
   },
+  shrine: {
+    buy: [["ponce:warming_broth", 80], ["ponce:tamahagane_ingot", 260]],
+    sell: [["ponce:washi_paper", 12], ["ponce:lantern_ember", 14], ["ponce:sickle_claw", 16], ["ponce:tanuki_leaf", 14],
+      ["ponce:fox_tail", 120], ["ponce:kappa_scale", 120], ["ponce:tengu_feather", 120], ["ponce:oni_horn", 250], ["ponce:raw_tamahagane", 90]],
+  },
   // Wren's general store, in every town. Row options: count (bundle size), cmd (given by command, e.g. potions),
   // name (shown instead of the item name), miningLevel (only sold once your Mining job is high enough).
   merchant: {
@@ -327,7 +379,7 @@ export const SHOPS = {
       ["minecraft:potion", 600, { cmd: "give @s potion 1 21", name: "Potion of Healing" }],
       ["minecraft:potion", 1500, { cmd: "give @s potion 1 22", name: "Potion of Healing II" }],
       ["minecraft:wooden_pickaxe", 20, { miningLevel: 1 }], ["minecraft:stone_pickaxe", 60, { miningLevel: 5 }],
-      ["minecraft:iron_pickaxe", 250, { miningLevel: 12 }],
+      ["minecraft:iron_pickaxe", 250, { miningLevel: 12 }], ["minecraft:diamond_pickaxe", 900, { miningLevel: 20 }],
     ],
     sell: [],
   },

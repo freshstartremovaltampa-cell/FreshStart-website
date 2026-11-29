@@ -1,0 +1,37 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ponce:kitsune",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/kitsune"
+      },
+      "geometry": {
+        "default": "geometry.ponce.kitsune"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "animations": {
+        "walk": "animation.ponce.kitsune.walk",
+        "cast": "animation.ponce.kitsune.cast",
+        "pose": "controller.animation.ponce.kitsune",
+        "look_at_target": "animation.common.look_at_target"
+      },
+      "scripts": {
+        "animate": [
+          "walk",
+          "pose",
+          "look_at_target"
+        ]
+      },
+      "spawn_egg": {
+        "base_color": "#F0ECE4",
+        "overlay_color": "#C82832"
+      }
+    }
+  }
+}

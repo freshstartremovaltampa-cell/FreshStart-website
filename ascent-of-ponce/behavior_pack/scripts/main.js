@@ -21,6 +21,8 @@ import { registerMultihead } from "./multihead.js";
 import { registerThunderhoof } from "./thunderhoof.js";
 import { registerFrostGiant } from "./frostgiant.js";
 import { registerGameRules } from "./gamerules.js";
+import { registerYokai } from "./yokai.js";
+import { registerArmor } from "./armor.js";
 
 // New players begin their climb in Wayfarer's Rest, the Floor 1 town
 const START_ON_FLOOR_1 = true;
@@ -96,6 +98,8 @@ registerMultihead();
 registerThunderhoof();
 registerFrostGiant();
 registerGameRules();
+registerYokai();
+registerArmor();
 
 // ---------- Loops ----------
 

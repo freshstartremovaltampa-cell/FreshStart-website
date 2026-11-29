@@ -31,6 +31,7 @@ WORN = {"blade": (150, 148, 140), "edge": (185, 182, 175), "shadow": (100, 98, 9
 RELIC = {"blade": (196, 178, 240), "edge": (255, 236, 160), "shadow": (112, 82, 170)}
 HYDRA = {"blade": (60, 120, 96), "edge": (190, 240, 120), "shadow": (30, 64, 50)}
 STORM = {"blade": (96, 132, 176), "edge": (196, 236, 255), "shadow": (52, 72, 104)}
+TAMA = {"blade": (176, 180, 190), "edge": (246, 248, 252), "shadow": (64, 66, 80)}
 HYDRA_INFUSIONS = ["ponce:hydra_fang", "relic:hydras_eye", "relic:hydras_thirst"]
 
 WEAPONS = [
@@ -129,6 +130,26 @@ WEAPONS = [
     ("stormsteel_greatsword", "Stormsteel Greatsword", "greatsword", 4, 18, 1000, 18, {"str": 24, "vit": 8},
      {"with": [("ponce:highland_hide", 3), ("ponce:bull_horn", 2)]}, STORM),
 
+    # ---- Tier IV: Tamahagane (mined on Floor 5) + a Stormsteel fitting + Floor 5 drops. Lv 28, Smithing 22.
+    #      Internally tier 5. About a third stronger than Tier III, with 3 infusion slots: a forged weapon
+    #      that can stand next to the Relics (which still have their built-in infusions and no wear). ----
+    ("tamahagane_longsword", "Tamahagane Longsword", "sword", 5, 16, 1500, 28, {"str": 22, "dex": 22},
+     {"with": [("ponce:sickle_claw", 2)]}, TAMA),
+    ("tamahagane_tanto", "Tamahagane Tanto", "dagger", 5, 12, 1500, 28, {"dex": 32, "agi": 12},
+     {"with": [("ponce:washi_paper", 2), ("ponce:sickle_claw", 1)]}, TAMA),
+    ("tamahagane_rapier", "Tamahagane Rapier", "rapier", 5, 15, 1500, 28, {"dex": 32, "agi": 12},
+     {"with": [("ponce:washi_paper", 2), ("ponce:lantern_ember", 1)]}, TAMA),
+    ("tamahagane_kanabo", "Tamahagane Kanabo", "hammer", 5, 20, 1500, 28, {"str": 34, "vit": 10},
+     {"with": [("ponce:tanuki_leaf", 3)]}, TAMA),
+    ("tamahagane_ono", "Tamahagane Ono", "axe", 5, 19, 1500, 28, {"str": 28, "vit": 16},
+     {"with": [("ponce:sickle_claw", 2), ("ponce:tanuki_leaf", 1)]}, TAMA),
+    ("tamahagane_yari", "Tamahagane Yari", "spear", 5, 16, 1500, 28, {"agi": 28, "str": 16},
+     {"with": [("ponce:lantern_ember", 2), ("ponce:sickle_claw", 1)]}, TAMA),
+    ("tamahagane_katana", "Tamahagane Katana", "katana", 5, 17, 1500, 28, {"dex": 26, "agi": 18},
+     {"with": [("ponce:sickle_claw", 2), ("ponce:lantern_ember", 1)]}, TAMA),
+    ("tamahagane_nodachi", "Tamahagane Nodachi", "greatsword", 5, 24, 1500, 28, {"str": 34, "vit": 12},
+     {"with": [("ponce:tanuki_leaf", 3), ("ponce:sickle_claw", 2)]}, TAMA),
+
     # ---- Hydra Relics: dropped by the Mire Hydra (Floor 2 guardian). Unbreakable. Lv 30 with
     #      ~52 stat points (of 87 at Lv 30). Base damage 1 above the quest Relic of the same type.
     #      Infusions: Hydra Fang (damage), Hydra's Eye (crit) and Hydra's Thirst (heals you for a
@@ -225,7 +246,7 @@ def item_json(wid, name, kind, tier, damage, durability):
             tags.append("ponce:hydra_relic")
     comps = {
         "minecraft:icon": f"ponce_{wid}",
-        "minecraft:display_name": {"value": f"§{ {0: '7', 1: 'f', 2: 'b', 3: 'd', 4: '3'}[tier] }{name}"},
+        "minecraft:display_name": {"value": f"§{ {0: '7', 1: 'f', 2: 'b', 3: 'd', 4: '3', 5: '6'}[tier] }{name}"},
         "minecraft:max_stack_size": 1,
         "minecraft:hand_equipped": {"value": True},
         "minecraft:damage": {"value": damage},
@@ -266,7 +287,9 @@ def forge_recipe(kind, tier, recipe):
         mats = [("ponce:ironheart_ingot", INGOTS[kind]), ("ponce:glimmer_silver_ingot", 1)] + list(recipe["with"])
     if tier == 4:  # Tier III
         mats = [("ponce:stormsteel_ingot", INGOTS[kind]), ("ponce:glimmer_silver_ingot", 1)] + list(recipe["with"])
-    smithing, xp, slots = {1: (1, 30, 1), 2: (8, 80, 2), 4: (15, 150, 2)}[tier]
+    if tier == 5:  # Tier IV
+        mats = [("ponce:tamahagane_ingot", INGOTS[kind]), ("ponce:stormsteel_ingot", 1)] + list(recipe["with"])
+    smithing, xp, slots = {1: (1, 30, 1), 2: (8, 80, 2), 4: (15, 150, 2), 5: (22, 220, 3)}[tier]
     return {"smithing": smithing, "xp": xp, "slots": slots, "materials": [{"item": i, "count": n} for i, n in mats]}
 
 
@@ -306,6 +329,15 @@ INFUSIONS = {
     "ponce:troll_tusk": {"name": "Troll Tusk", "cost": 1, "damage": 2.5, "swing": 0.1},
     "ponce:frost_essence": {"name": "Frost Essence", "cost": 2, "crit": 0.07, "swing": -0.05},
     "ponce:frozen_heart": {"name": "Frozen Heart", "cost": 1, "damage": 3.5, "crit": 0.05},
+    # Floor 5 drops (the yokai)
+    "ponce:washi_paper": {"name": "Washi Wrap", "cost": 3, "swing": -0.15, "durability": -0.05},
+    "ponce:lantern_ember": {"name": "Lantern Ember", "cost": 2, "damage": 1, "crit": 0.04},
+    "ponce:sickle_claw": {"name": "Sickle Claw", "cost": 2, "damage": 1.5, "swing": -0.05},
+    "ponce:tanuki_leaf": {"name": "Tanuki Leaf", "cost": 3, "durability": 0.4, "crit": 0.03},
+    "ponce:fox_tail": {"name": "Foxfire Tail", "cost": 1, "crit": 0.1, "swing": -0.05},
+    "ponce:kappa_scale": {"name": "Kappa Scale", "cost": 1, "damage": 1, "durability": 0.6},
+    "ponce:tengu_feather": {"name": "Tengu Feather", "cost": 1, "swing": -0.2, "crit": 0.05},
+    "ponce:oni_horn": {"name": "Oni Horn", "cost": 1, "damage": 4, "crit": 0.05},
     # Relic-only (built into Hydra Relics, never forged). lifesteal = share of each hit's damage healed.
     "relic:hydras_eye": {"name": "Hydra's Eye", "relicOnly": True, "crit": 0.1},
     "relic:hydras_thirst": {"name": "Hydra's Thirst", "relicOnly": True, "lifesteal": 0.04},

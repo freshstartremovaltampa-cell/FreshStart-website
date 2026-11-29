@@ -1,0 +1,53 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.ponce.tengu": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "transitions": [
+            {
+              "dive": "query.property('ponce:pose') == 1"
+            },
+            {
+              "gust": "query.property('ponce:pose') == 2"
+            },
+            {
+              "grounded": "query.property('ponce:pose') == 3"
+            }
+          ]
+        },
+        "dive": {
+          "animations": [
+            "dive"
+          ],
+          "transitions": [
+            {
+              "idle": "query.property('ponce:pose') != 1"
+            }
+          ]
+        },
+        "gust": {
+          "animations": [
+            "gust"
+          ],
+          "transitions": [
+            {
+              "idle": "query.property('ponce:pose') != 2"
+            }
+          ]
+        },
+        "grounded": {
+          "animations": [
+            "grounded"
+          ],
+          "transitions": [
+            {
+              "idle": "query.property('ponce:pose') != 3"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

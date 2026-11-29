@@ -16,6 +16,9 @@
     "ponce_stormsteel_node": {
       "textures": "textures/blocks/stormsteel_node"
     },
+    "ponce_tamahagane_node": {
+      "textures": "textures/blocks/tamahagane_node"
+    },
     "ponce_depleted_node": {
       "textures": "textures/blocks/depleted_node"
     },
