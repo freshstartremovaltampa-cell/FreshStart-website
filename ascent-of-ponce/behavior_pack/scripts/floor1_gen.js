@@ -30,6 +30,24 @@ export function hash(x, z, seed = 0) {
 
 export const smooth = (t) => t * t * (3 - 2 * t);
 
+export const TRAIL_BLEND = 6.5; // how far either side of a trail the ground eases down to it
+/**
+ * Lays a trail naturally into the land: the trail bed is the terrain averaged over a few blocks around
+ * it (so it rises and falls gently instead of in steps), and the ground beside it eases toward that bed,
+ * so a trail never sits in a trench or on a ridge. terrainFn is the floor's terrain without trails.
+ */
+export function trailBlend(x, z, h, road, terrainFn) {
+  let sum = terrainFn(x, z), n = 1;
+  for (let k = 0; k < 8; k++) {
+    const a = (k * Math.PI) / 4;
+    sum += terrainFn(x + Math.round(Math.cos(a) * 4), z + Math.round(Math.sin(a) * 4));
+    n++;
+  }
+  const bed = sum / n;
+  const w = smooth(Math.min(1, Math.max(0, (road - 1.5) / (TRAIL_BLEND - 1.5))));
+  return Math.round(bed + (h - bed) * w);
+}
+
 export function valueNoise(x, z, scale, seed) {
   const fx = x / scale, fz = z / scale;
   const x0 = Math.floor(fx), z0 = Math.floor(fz);
@@ -106,13 +124,18 @@ function isPond(x, z) {
 }
 
 /** Surface height at (x, z): flat in town, gentle hills in the forest, dips for ponds. */
+function terrainY(x, z) {
+  const d = dist(x, z);
+  const t = Math.min(1, Math.max(0, (d - TOWN_R) / 25));
+  return BASE + Math.round((fbm(x, z, 48, 5) - 0.45) * 8 * smooth(t));
+}
+
 export function surfaceY(x, z) {
   const d = dist(x, z);
   if (d <= TOWN_R) return BASE;
-  const t = Math.min(1, (d - TOWN_R) / 25);
-  const hill = (fbm(x, z, 48, 5) - 0.45) * 8 * smooth(t);
-  let y = BASE + Math.round(hill);
-  if (roadDistance(x, z) < 2.5) y = BASE + Math.round(hill * 0.5);
+  let y = terrainY(x, z);
+  const road = roadDistance(x, z);
+  if (road < TRAIL_BLEND) y = trailBlend(x, z, y, road, terrainY);
   if (isPond(x, z)) y -= 2; // a pond bed two below the land around it; the water sits one below the land
   const da = arenaDistance(x, z);
   if (da <= 20) return BASE; // the arena is flat
@@ -489,3 +512,4 @@ export const FLOOR = { ...FLOOR1, id: 1 };
 export function isOnFloor1(loc) {
   return onIsland(Math.floor(loc.x), Math.floor(loc.z)) && loc.y > BASE - 60 && loc.y < BASE + 60;
 }
+export { roadDistance as trailDistance };

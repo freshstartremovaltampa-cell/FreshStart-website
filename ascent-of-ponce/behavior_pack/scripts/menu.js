@@ -397,6 +397,12 @@ export const DEV_ACTIONS = [
     });
     player.sendMessage("§a[Ponce] Spawned the quest givers. Use them (right-click / long-press) to talk.");
   }],
+  ["Mark the three yokai defeated (Floor 5)", (player, d) => {
+    d.yokai ??= {};
+    for (const k of ["kitsune", "kappa", "tengu"]) d.yokai[k] = Math.max(1, d.yokai[k] ?? 0);
+    markDirty(player);
+    player.sendMessage("§a[Ponce] Kasumi, Mizuchi and Hayate marked as defeated: the Oni's seal on the palace's top floor will answer you.");
+  }],
   ["§cReset my progress", (player) => { resetData(player); applyStatEffects(player); player.sendMessage("§c[Ponce] Progress reset."); }],
 ];
 

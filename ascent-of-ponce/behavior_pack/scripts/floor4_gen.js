@@ -4,7 +4,7 @@
 // ringed with braziers, where Rimegrasp the Frost Giant guards the next gate.
 // Same interface as the other floor modules. Pure code.
 
-import { directionText, fbm, hash, smooth, valueNoise } from "./floor1_gen.js";
+import { directionText, fbm, hash, smooth, trailBlend, TRAIL_BLEND, valueNoise } from "./floor1_gen.js";
 
 export { directionText };
 
@@ -106,7 +106,8 @@ function rawHeight(x, z) {
 }
 
 let towerY;
-export function surfaceY(x, z) {
+/** Terrain shaped for the town, watchtower and arena, before trails are laid in. */
+function terrainY(x, z) {
   const d = dist(x, z);
   if (d <= TOWN_R + 2) return TOWN_Y;
   towerY ??= Math.max(TARN + 1, Math.min(BASE + 20, rawHeight(WATCHTOWER.x, WATCHTOWER.z)));
@@ -118,8 +119,15 @@ export function surfaceY(x, z) {
   const da = arenaDistance(x, z);
   if (da <= ARENA.radius + 3) return ARENA.y;
   if (da < ARENA.radius + 16) h = Math.round(ARENA.y + (h - ARENA.y) * smooth((da - ARENA.radius - 3) / 13));
+  return h;
+}
+
+export function surfaceY(x, z) {
+  let h = terrainY(x, z);
+  const d = dist(x, z), da = arenaDistance(x, z);
+  if (d <= TOWN_R + 2 || da <= ARENA.radius + 3 || towerDistance(x, z) <= 5) return h; // the flat places stay flat
   const road = roadDistance(x, z);
-  if (road < 2) h = Math.round((h + rawHeight(x + 1, z) + rawHeight(x - 1, z)) / 3);
+  if (road < TRAIL_BLEND) h = trailBlend(x, z, h, road, terrainY);
   if (road < 4 || da < ARENA.radius + 26) h = Math.max(h, TARN + 1);
   return h;
 }
@@ -421,3 +429,4 @@ export const CHUNK_BOUNDS = {
 export function isOnFloor(loc) {
   return onIsland(Math.floor(loc.x), Math.floor(loc.z)) && loc.y > BASE - 60 && loc.y < BASE + 100;
 }
+export { roadDistance as trailDistance };

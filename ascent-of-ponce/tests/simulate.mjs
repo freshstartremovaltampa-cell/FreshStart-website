@@ -1662,6 +1662,15 @@ console.log("forms shown:", log.length);
   assert(total > 400000 && outside === 0, `highlands generator: ${total} block ops, all inside their chunks`);
   assert(hmax - hmin >= 15, `rolling hills: ${hmax - hmin} blocks between the lowest and highest ground`);
   assert(g3.surfaceY(FLOOR.center.x, FLOOR.center.z) > FLOOR.base + 10, "Cairnhold sits on a hilltop");
+  // Trails are laid into the hills, never sunk in a trench
+  let worstBank = 0, worstStep = 0;
+  for (let x = FLOOR.center.x - 200; x <= FLOOR.center.x + 200; x += 2) for (let z = FLOOR.center.z - 200; z <= FLOOR.center.z + 200; z += 2) {
+    if (!g3.onIsland(x, z) || g3.trailDistance(x, z) > 0.8 || Math.hypot(x - FLOOR.center.x, z - FLOOR.center.z) < FLOOR.townRadius + 4 || g3.arenaDistance(x, z) < ARENA.radius + 4) continue;
+    const y = g3.surfaceY(x, z);
+    for (const [dx, dz] of [[3, 0], [-3, 0], [0, 3], [0, -3]]) if (g3.trailDistance(x + dx, z + dz) >= 2.5) worstBank = Math.max(worstBank, g3.surfaceY(x + dx, z + dz) - y);
+    for (const [dx, dz] of [[1, 0], [0, 1]]) if (g3.trailDistance(x + dx, z + dz) <= 0.8) worstStep = Math.max(worstStep, Math.abs(g3.surfaceY(x + dx, z + dz) - y));
+  }
+  assert(worstBank <= 3 && worstStep <= 1, `highland trails sit in the land: banks at most ${worstBank} high, steps of ${worstStep}`);
   assert(g3.STONE_CIRCLES.length === 4 && g3.STONE_CIRCLES.every((c) => g3.onIsland(c.x, c.z)), "four standing-stone circles out in the hills");
 
   // ---- Build, quest giver, spawns ----
@@ -2132,6 +2141,17 @@ console.log("forms shown:", log.length);
   assert(Y.TUNING.soulChance === 0.15, "the three yokai drop a Yokai Soul 15% of the time");
   assert(!alive("ponce:kitsune_illusion").length, "her illusions fade with her");
   assert(Q.questStatus(t, QUESTS_BY_ID.fox_spirit) === "ready", "\"The Fox's Game\" is ready to turn in");
+  // Creative players count too (wins in creative mode are recorded)
+  const cr = makePlayer("Builder"); world.players.push(cr);
+  Object.assign(cr, { dimension: dim, location: { x: C.x + 3.5, y: STORIES[3].y + 1, z: C.z + 3.5 }, getGameMode: () => "Creative" });
+  const crd = getDataFor(cr); crd.starter = "ponce:wayfarers_sword";
+  const kit2 = dim.spawnEntity("ponce:kitsune", { x: C.x + 0.5, y: STORIES[3].y + 1, z: C.z + 0.5 });
+  fire("entityDie", { deadEntity: kit2, damageSource: { cause: "entityAttack", damagingEntity: cr } }); kit2.isValid = false;
+  assert(crd.yokai?.kitsune === 1 && cr.items.some((i) => i?.typeId === "ponce:kitsune_mask"), "a yokai defeated in creative mode still counts (and gives its piece)");
+  const { DEV_ACTIONS } = await import("../behavior_pack/scripts/menu.js");
+  DEV_ACTIONS.find(([l]) => l.startsWith("Mark the three yokai"))[1](cr, crd);
+  assert(["kitsune", "kappa", "tengu"].every((k) => crd.yokai[k] >= 1), "Dev Tools can mark the three yokai defeated");
+  world.players.splice(world.players.indexOf(cr), 1);
 
   // ---- The Oni waits for all three ----
   const oSeal = SEALS.find((x) => x.boss === "ponce:oni");

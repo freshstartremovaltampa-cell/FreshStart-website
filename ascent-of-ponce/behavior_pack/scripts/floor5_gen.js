@@ -416,11 +416,12 @@ function buildGardens() {
     if (Math.hypot(x, z) <= PLAZA.r) P(hash(x, z, 631) < 0.3 ? "andesite" : "gravel", PLAZA.x + x, GROUND, PLAZA.z + z);
   }
   for (let dz = TERRACE + 17; dz < 74 - PLAZA.r + 1; dz++) for (let dx = -2; dx <= 2; dx++) PO("gravel", dx, GROUND, dz);
-  for (const dz of [62, 92]) { // torii gates
-    for (const dx of [-4, 4]) PB("red_concrete", dx, GROUND + 1, dz, dx, GROUND + 6, dz);
-    PB("red_concrete", -5, GROUND + 5, dz, 5, GROUND + 5, dz);
-    PB("polished_blackstone", -6, GROUND + 7, dz, 6, GROUND + 7, dz);
-    PB("red_concrete", -5, GROUND + 6, dz, 5, GROUND + 6, dz);
+  for (const dz of [62, 92]) { // torii gates: two pillars, a tie beam, and a black top beam with upturned ends
+    for (const dx of [-3, 3]) PB("red_concrete", dx, GROUND + 1, dz, dx, GROUND + 6, dz);
+    PB("red_concrete", -4, GROUND + 5, dz, 4, GROUND + 5, dz); // the nuki (tie beam), poking through the pillars
+    PB("polished_blackstone", -4, GROUND + 7, dz, 4, GROUND + 7, dz); // the kasagi (top beam)
+    for (const dx of [-5, 5]) PO("polished_blackstone", dx, GROUND + 7, dz);
+    for (const dx of [-6, 6]) PO("polished_blackstone", dx, GROUND + 8, dz); // upturned ends
   }
   for (let dz = TERRACE + 20; dz <= 100; dz += 8) for (const dx of [-4, 4]) { // stone lanterns
     if (dz > 60 && dz < 64) continue;

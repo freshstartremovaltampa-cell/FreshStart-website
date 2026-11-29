@@ -69,6 +69,11 @@ function playersOn(s) {
     && !IGNORED_MODES.includes(p.getGameMode?.()));
 }
 
+/** Everyone in the hall when a yokai falls, whatever their game mode (creative players count for rewards too). */
+function presentOn(s) {
+  return world.getAllPlayers().filter((p) => p.isValid && F5.isOnFloor(p.location) && F5.storyAt(p.location) === s);
+}
+
 function warnAll(s, text, ticks) { for (const p of playersOn(s)) { p.onScreenDisplay.setActionBar(text); hudHoldUntil.set(p.id, now() + ticks); } }
 function tellAll(s, text) { for (const p of playersOn(s)) p.sendMessage(text); }
 
@@ -512,10 +517,12 @@ function clearHalls() {
   }
 }
 
-function rewardYokai(boss) {
+function rewardYokai(boss, killer) {
   const info = YOKAI[boss.typeId];
   if (info.guardian) rewardGuardian(boss.dimension, boss.location, { floor: 5, type: boss.typeId, fallen: `${info.name} has fallen`, col: info.col });
-  for (const p of playersOn(info.story)) {
+  const winners = presentOn(info.story);
+  if (killer?.typeId === "minecraft:player" && killer.isValid && !winners.includes(killer)) winners.push(killer);
+  for (const p of winners) {
     const d = getData(p);
     const done = yokaiProgress(d);
     const first = !done[info.key];
@@ -576,10 +583,10 @@ export function registerYokai() {
     const attacker = damageSource?.damagingEntity;
     if (hurtEntity.typeId === "minecraft:player" && attacker?.isValid) onPlayerHurtByYokai(hurtEntity, attacker);
   });
-  world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
+  world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
     if (!YOKAI[deadEntity.typeId]) return;
     cleanup(deadEntity);
-    rewardYokai(deadEntity);
+    rewardYokai(deadEntity, damageSource?.damagingEntity);
   });
   system.runInterval(sealTick, 5);
   system.runInterval(clearHalls, 40);

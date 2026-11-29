@@ -3,7 +3,7 @@
 // walled hilltop town of Cairnhold; and the Crown of Stones, where Thunderhoof
 // guards the next gate. Same interface as the other floor modules. Pure code.
 
-import { directionText, fbm, hash, smooth, valueNoise } from "./floor1_gen.js";
+import { directionText, fbm, hash, smooth, trailBlend, TRAIL_BLEND, valueNoise } from "./floor1_gen.js";
 
 export { directionText };
 
@@ -88,7 +88,8 @@ function rawHeight(x, z) {
 }
 
 let quarryY;
-export function surfaceY(x, z) {
+/** Terrain shaped for the town, quarry and arena, before trails are laid in. */
+function terrainY(x, z) {
   const d = dist(x, z);
   if (d <= TOWN_R + 2) return TOWN_Y;
   quarryY ??= Math.max(TARN + 2, rawHeight(QUARRY.x, QUARRY.z));
@@ -100,8 +101,15 @@ export function surfaceY(x, z) {
   const da = arenaDistance(x, z);
   if (da <= ARENA.radius + 2) return ARENA.y;
   if (da < ARENA.radius + 14) h = Math.round(ARENA.y + (h - ARENA.y) * smooth((da - ARENA.radius - 2) / 12));
+  return h;
+}
+
+export function surfaceY(x, z) {
+  let h = terrainY(x, z);
+  const d = dist(x, z), da = arenaDistance(x, z);
+  if (d <= TOWN_R + 2 || da <= ARENA.radius + 2 || quarryDistance(x, z) <= QUARRY.r + 1) return h; // the flat places stay flat
   const road = roadDistance(x, z);
-  if (road < 2) h = Math.round((h + rawHeight(x + 1, z) + rawHeight(x - 1, z)) / 3); // smoother path
+  if (road < TRAIL_BLEND) h = trailBlend(x, z, h, road, terrainY);
   // Trails and the land around the Crown stay above the tarns
   if (road < 4 || da < ARENA.radius + 24) h = Math.max(h, TARN + 1);
   return h;
@@ -418,3 +426,4 @@ export const CHUNK_BOUNDS = {
 export function isOnFloor(loc) {
   return onIsland(Math.floor(loc.x), Math.floor(loc.z)) && loc.y > BASE - 60 && loc.y < BASE + 70;
 }
+export { roadDistance as trailDistance };
