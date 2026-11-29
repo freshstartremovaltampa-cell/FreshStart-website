@@ -138,6 +138,17 @@ Models, textures, loot and spawn rules come from `tools/gen_mobs.py`. Edit it an
   | Masterwork | 120% | 33% less wear |
 
   An unworked blank (time runs out) comes out Crude. Higher Smithing levels also make the metal cool more slowly.
+- **Forged armor**: at the forge, choose **Weapons** or **Armor**. Every metal makes a full set (helmet, chestplate, leggings, boots), forged with the same heat, shape and quench work; each piece has its own outline (a domed helmet, a broad chestplate, leggings tapering to the knee, boots with toe and heel).
+
+  | Set | Smithing | Materials (helmet / chest / legs / boots) | Armor (helmet / chest / legs / boots) |
+  |---|---|---|---|
+  | Ember Copper | 1 | 3 / 5 / 4 / 2 Ember Copper Ingots | 1 / 3 / 2 / 1 |
+  | Ironheart | 4 | 3 / 5 / 4 / 2 Ironheart Ingots | 2 / 5 / 4 / 1 |
+  | Glimmer Silver | 10 | Glimmer Silver Ingots + 1 Ironheart Ingot | 2 / 6 / 5 / 2 |
+  | Stormsteel | 16 | Stormsteel Ingots + 1 Glimmer Silver Ingot | 3 / 7 / 6 / 3 |
+  | Tamahagane | 22 | Tamahagane Ingots + 1 Stormsteel Ingot | 3 / 8 / 6 / 3 |
+
+  Quality matters for armor too: **Crude** pieces start worn, while **Fine** and **Masterwork** pieces soften every hit you take by 2% and 4% each (up to 16% for a full Masterwork set), on top of their armor points. Armor is repaired with its metal's ingots. The Armory page lists every set.
 - **Infusions (optional)**: after picking a weapon, add Floor 1 monster drops to change its stats. Tier I has 1 slot and Tier II has 2. The cost is on top of the recipe. Infusions change stats only, never abilities, and they show in the weapon's name and tooltip:
 
   | Infusion | Cost | Effect |
@@ -505,6 +516,7 @@ tools/gen_floor3_mobs.py  generates the Floor 3 creatures, Thunderhoof, drops an
 tools/gen_floor4_mobs.py  generates the Floor 4 creatures, the Frost Giant, drops and the Frost Sigil
 tools/gen_displays.py     generates the work displays shown on the forge and pot while you work
 tools/gen_floor5_mobs.py  generates the Floor 5 yokai, the four bosses and the Yokai Regalia armor
+tools/gen_armor.py        generates the forged armor sets (items, worn textures, icons, armor_data.js)
 tools/preview_floor.mjs   renders a floor's data from the real generator for previews
 tests/                run ./tests/run.sh (needs Node) to simulate gameplay against mock APIs
 ```

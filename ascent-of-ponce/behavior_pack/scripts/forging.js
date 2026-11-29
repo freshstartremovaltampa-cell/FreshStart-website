@@ -20,7 +20,8 @@ import { INFUSIONS, WEAPON_DEFS } from "./weapon_data.js";
 import { getData } from "./data.js";
 import { addJobXp, jobLevel } from "./jobs.js";
 import { countItem, give, hasAll, itemName, takeAll } from "./inventory.js";
-import { QUALITIES, describeInfusion, weaponLore } from "./weapons.js";
+import { QUALITIES, armorLore, describeInfusion, weaponLore } from "./weapons.js";
+import { ARMOR_DEFS } from "./armor_data.js";
 import { hudHoldUntil } from "./combat.js";
 import { show } from "./ui.js";
 import { notify } from "./quests.js";
@@ -51,6 +52,11 @@ export const TARGETS = {
   axe: [5, 5, 4, 1, 1, 1, 1, 1, 2],
   hammer: [5, 5, 5, 1, 1, 1, 1, 1, 2],
   spear: [1, 3, 3, 1, 1, 1, 1, 1, 2],
+  // armor: worked across the plate, edge to edge
+  helmet: [2, 3, 4, 4, 4, 4, 4, 3, 2], // a domed crown
+  chestplate: [3, 4, 4, 3, 3, 3, 4, 4, 3], // a broad plate, shoulders high
+  leggings: [3, 3, 2, 1, 1, 1, 2, 3, 3], // hips, tapering to the knees
+  boots: [1, 1, 2, 3, 3, 3, 2, 1, 1], // toe, instep and heel
 };
 
 /** How fast the metal cools per tick. Higher Smithing levels keep it workable longer. */
@@ -92,6 +98,10 @@ function inUse(loc, exceptId) {
 // Starter weapons have no forge recipe and never show up here
 export const ORDER = Object.entries(WEAPON_DEFS).filter(([, d]) => d.forge)
   .sort(([, a], [, b]) => a.tier - b.tier || a.type.localeCompare(b.type));
+const PIECE_ORDER = ["helmet", "chestplate", "leggings", "boots"];
+export const ARMOR_ORDER = Object.entries(ARMOR_DEFS)
+  .sort(([, a], [, b]) => a.tier - b.tier || PIECE_ORDER.indexOf(a.type) - PIECE_ORDER.indexOf(b.type));
+const ARMOR_ICON = { helmet: "textures/items/iron_helmet", chestplate: "textures/items/iron_chestplate", leggings: "textures/items/iron_leggings", boots: "textures/items/iron_boots" };
 
 /** Recipe materials plus the chosen infusions, merged by item. */
 export function totalMaterials(mats, infusions) {
@@ -118,35 +128,66 @@ export async function openForgeMenu(player, block) {
   if (inUse(loc, player.id)) return player.sendMessage("§7[Ponce] Someone is already working at this forge.");
   const level = jobLevel(getData(player), "smithing");
 
-  const form = new ActionFormData()
+  // Weapons or armor?
+  const pick = await show(player, new ActionFormData()
     .title("§l§6Smithing Forge")
+    .body(`§7Smithing level: §e${level}\n§7What will you forge?`)
+    .button("§fWeapons", "textures/items/iron_sword")
+    .button("§fArmor", "textures/items/iron_chestplate")
+    .button("Close"));
+  if (pick.canceled || pick.selection > 1) return;
+  const armor = pick.selection === 1;
+  const list = armor ? ARMOR_ORDER : ORDER;
+
+  const form = new ActionFormData()
+    .title(armor ? "§l§6Forge: Armor" : "§l§6Forge: Weapons")
     .body(
       `§7Smithing level: §e${level}\n` +
-      "§7Pick a weapon to forge. Then work it like a smith:\n" +
+      `§7Pick ${armor ? "a piece of armor" : "a weapon"} to forge. Then work it like a smith:\n` +
       "§6Heat§7: §fcrouch§7 at the forge to pump the bellows until the metal glows orange or yellow (not white: it burns).\n" +
       "§6Shape§7: §flook left/right§7 to pick a section of the blade, then hold your §6Smith's Hammer§7, §flook up§7 to raise it and " +
       "§fswing your view down§7 onto the forge. Bring every section down to the outline, but not past it.\n" +
       "§6Quench§7: when it matches, strike the forge while it's §6orange§7.\n§8Punching works as a light blow. Stay within a few blocks."
     );
-  for (const [, def] of ORDER) {
+  for (const [, def] of list) {
     const ok = level >= def.forge.smithing && hasAll(player, def.forge.materials);
-    form.button(`${ok ? "§f" : "§8"}${def.name} §7(T${def.tier}, Smithing ${def.forge.smithing})`, WEAPONS[def.type].icon);
+    const detail = def.kind === "armor" ? `${def.protection} armor, Smithing ${def.forge.smithing}` : `T${def.tier}, Smithing ${def.forge.smithing}`;
+    form.button(`${ok ? "§f" : "§8"}${def.name} §7(${detail})`, def.kind === "armor" ? ARMOR_ICON[def.type] : WEAPONS[def.type].icon);
   }
-  form.button("Close");
+  form.button("Back");
 
   const res = await show(player, form);
-  if (res.canceled || res.selection >= ORDER.length) return;
-  const [id, def] = ORDER[res.selection];
+  if (res.canceled) return;
+  if (res.selection >= list.length) return openForgeMenu(player, block);
+  const [id, def] = list[res.selection];
   return confirmForge(player, loc, block.dimension, id, def, level);
 }
 
 async function confirmForge(player, loc, dimension, id, def, level) {
   const mats = def.forge.materials;
   const ready = level >= def.forge.smithing && hasAll(player, mats);
+  if (def.kind === "armor") {
+    const f = new ActionFormData()
+      .title(`§l§6${def.name}`)
+      .body(
+        `§7${def.set} armor, ${def.type}: §f${def.protection} armor§7, ${def.durability} durability\n` +
+        `§7Needs Smithing §e${def.forge.smithing}§7 (you're ${level})\n` +
+        `§7Materials: ${materialList(player, mats)}\n` +
+        "§8Quality matters: Crude pieces start worn; Fine and Masterwork pieces soften every blow you take."
+      );
+    if (ready) f.button("§aStart forging");
+    f.button("Back");
+    const r = await show(player, f);
+    if (r.canceled) return;
+    if (!ready || r.selection !== 0) return openForgeMenu(player, dimension.getBlock(loc));
+    if (!hasAll(player, mats) || sessions.has(player.id) || inUse(loc, player.id)) return;
+    takeAll(player, mats);
+    return start(player, loc, dimension, id, def, level, []);
+  }
   const form = new ActionFormData()
     .title(`§l§6${def.name}`)
     .body(
-      `§7${WEAPONS[def.type].name}, Tier ${def.tier === 1 ? "I" : "II"}, ${def.damage} damage\n` +
+      `§7${WEAPONS[def.type].name}, Tier ${["", "I", "II", "", "III", "IV"][def.tier] ?? def.tier}, ${def.damage} damage\n` +
       `§7Needs Smithing §e${def.forge.smithing}§7 (you're ${level})\n` +
       `§7Materials: ${materialList(player, mats)}\n` +
       `§8Weapon requirements: Lv ${def.req.level}, ${Object.entries(def.req.stats).map(([k, v]) => `${k.toUpperCase()} ${v}`).join(", ")}\n` +
@@ -355,7 +396,7 @@ function finish(player, s) {
   item.setDynamicProperty("ponce:quality", key);
   if (s.infusions.length) item.setDynamicProperty("ponce:infusions", JSON.stringify(s.infusions));
   item.nameTag = `${q.name} ${s.def.name}${s.infusions.length ? " §d+" + s.infusions.length : ""}`;
-  item.setLore(weaponLore(s.def, { quality: key, infusions: s.infusions }));
+  item.setLore(s.def.kind === "armor" ? armorLore(s.def, key) : weaponLore(s.def, { quality: key, infusions: s.infusions }));
   if (key === "crude") {
     const dur = item.getComponent("minecraft:durability");
     if (dur) dur.damage = Math.floor(dur.maxDurability * 0.25);

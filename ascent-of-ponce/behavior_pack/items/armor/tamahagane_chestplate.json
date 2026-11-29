@@ -1,0 +1,46 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ponce:tamahagane_chestplate",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "ponce_tamahagane_chestplate",
+      "minecraft:display_name": {
+        "value": "\u00a78Tamahagane Chestplate"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:wearable": {
+        "slot": "slot.armor.chest",
+        "protection": 8
+      },
+      "minecraft:durability": {
+        "max_durability": 608
+      },
+      "minecraft:enchantable": {
+        "slot": "armor_torso",
+        "value": 20
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "ponce:tamahagane_ingot"
+            ],
+            "repair_amount": 202
+          }
+        ]
+      },
+      "minecraft:tags": {
+        "tags": [
+          "ponce:armor",
+          "ponce:armor_tier_5",
+          "ponce:armor_chest"
+        ]
+      }
+    }
+  }
+}

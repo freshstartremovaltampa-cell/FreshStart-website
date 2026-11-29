@@ -489,6 +489,8 @@ console.log("forms shown:", log.length);
     const json = JSON.parse(fs.readFileSync(new URL(`../behavior_pack/items/weapons/${id.split(":")[1]}.json`, import.meta.url)));
     return [id, { tags: json["minecraft:item"].components["minecraft:tags"].tags, durability: w.durability }];
   }));
+  const { ARMOR_DEFS: ARMOR_REG } = await import("../behavior_pack/scripts/armor_data.js");
+  for (const [id, a] of Object.entries(ARMOR_REG)) ItemStack.registry[id] = { tags: ["ponce:armor"], durability: a.durability };
   const fireBefore = (n, e) => { world.beforeEvents[n].h.forEach((f) => f(e)); return e; };
   const flush = () => new Promise((r) => setTimeout(r, 5));
 
@@ -533,7 +535,7 @@ console.log("forms shown:", log.length);
   const giveMats = (id) => { for (const m of WEAPON_DEFS[id].forge.materials) j.items[j.items.indexOf(undefined)] = new ItemStack(m.item, m.count); };
   const startForge = async (id) => {
     giveMats(id);
-    globalThis.nextFormResponse = [{ canceled: false, selection: order.indexOf(id) }, { canceled: false, selection: 0 }];
+    globalThis.nextFormResponse = [{ canceled: false, selection: 0 }, { canceled: false, selection: order.indexOf(id) }, { canceled: false, selection: 0 }];
     const e = fireBefore("playerInteractWithBlock", { block: forge, player: j, isFirstEvent: true, cancel: false });
     system.tick(1); await flush();
     return e;
@@ -560,7 +562,7 @@ console.log("forms shown:", log.length);
   j.setHeld(hammer);
   let st = sessions.get(j.id);
   assert(st.target.join() === F.TARGETS.sword.join() && st.profile.every((v) => v === F.START_THICKNESS), "the metal starts as a thick blank, beside the sword's outline");
-  assert(new Set(Object.values(F.TARGETS).map((t) => t.join())).size === 8, "every weapon type has its own outline");
+  assert(new Set(["sword", "dagger", "rapier", "katana", "greatsword", "axe", "hammer", "spear"].map((t) => F.TARGETS[t].join())).size === 8, "every weapon type has its own outline");
   aimAt(j, st, 0); system.tick(1);
   const tip = st.section;
   aimAt(j, st, 8); system.tick(1);
@@ -631,6 +633,47 @@ console.log("forms shown:", log.length);
   assert(!sessions.has(j.id) && forged("ponce:iron_dagger")[0]?.getDynamicProperty("ponce:quality") === "crude", "an unworked blank ends up Crude");
   assert(forged("ponce:iron_dagger")[0].dur.damage > 0, "Crude weapons start worn");
 
+  // ---- Forged armor: same heat, shape and quench work, with each piece's own outline ----
+  {
+    const { ARMOR_DEFS } = await import("../behavior_pack/scripts/armor_data.js");
+    const AR = await import("../behavior_pack/scripts/armor.js");
+    const sets = new Set(Object.values(ARMOR_DEFS).map((a) => a.set));
+    assert(Object.keys(ARMOR_DEFS).length === 20 && sets.size === 5 && ["helmet", "chestplate", "leggings", "boots"].every((t) => F.TARGETS[t]),
+      "a helmet, chestplate, leggings and boots for each of the five metals, each with its own outline to forge to");
+    const total = (set) => Object.values(ARMOR_DEFS).filter((a) => a.set === set).reduce((n, a) => n + a.protection, 0);
+    const order = ["Ember Copper", "Ironheart", "Glimmer Silver", "Stormsteel", "Tamahagane"];
+    assert(order.every((x, i) => i === 0 || total(x) > total(order[i - 1])), "each metal's set protects more than the one before: " + order.map(total).join(" < "));
+    const forgeArmor = async (id) => {
+      for (const m of ARMOR_DEFS[id].forge.materials) j.items[j.items.indexOf(undefined)] = new ItemStack(m.item, m.count);
+      globalThis.nextFormResponse = [{ canceled: false, selection: 1 }, { canceled: false, selection: F.ARMOR_ORDER.findIndex(([x]) => x === id) }, { canceled: false, selection: 0 }];
+      fireBefore("playerInteractWithBlock", { block: forge, player: j, isFirstEvent: true, cancel: false });
+      system.tick(1); await flush();
+    };
+    await forgeArmor("ponce:ironheart_chestplate");
+    const ast = sessions.get(j.id);
+    assert(ast?.def.kind === "armor" && ast.target.join() === F.TARGETS.chestplate.join() && count("ponce:ironheart_ingot") === 0, "picking Armor at the forge starts a chestplate on its own outline (ingots used)");
+    forgeIt(j);
+    const chest = j.items.find((i) => i?.typeId === "ponce:ironheart_chestplate");
+    assert(chest?.getDynamicProperty("ponce:quality") === "masterwork" && chest.lore.some((l) => l.includes("Armor: §f5")) && chest.nameTag.includes("Masterwork"),
+      "a well-worked chestplate comes out Masterwork, with its armor in the tooltip");
+    await forgeArmor("ponce:copper_boots");
+    system.tick(F.TIME_LIMIT + 2);
+    const boots = j.items.find((i) => i?.typeId === "ponce:copper_boots");
+    assert(boots?.getDynamicProperty("ponce:quality") === "crude" && boots.dur.damage > 0, "an unworked piece comes out Crude, and starts worn");
+    // Fine and Masterwork armor softens every hit
+    j.armor = { Chest: chest };
+    assert(Math.abs(AR.forgedArmorGuard(j) - 0.04) < 1e-9, "a Masterwork piece softens each hit by 4%");
+    j.health.currentValue = 20; j.applyDamage(10, {});
+    assert(Math.abs(j.health.currentValue - 10.4) < 0.01, "...so a 10-damage hit takes 9.6");
+    j.armor = { Feet: boots };
+    assert(AR.forgedArmorGuard(j) === 0, "Crude armor gives no extra protection");
+    j.armor = {};
+    globalThis.nextFormResponse = [{ canceled: false, selection: 1 }, { canceled: false, selection: F.ARMOR_ORDER.findIndex(([x]) => x === "ponce:tamahagane_helmet") }, { canceled: false, selection: 0 }];
+    fireBefore("playerInteractWithBlock", { block: forge, player: j, isFirstEvent: true, cancel: false });
+    system.tick(1); await flush();
+    assert(!sessions.has(j.id), "Tamahagane armor needs Smithing 22");
+  }
+
   await startForge("ponce:iron_rapier");
   j.location = { x: 320, y: 64, z: 0 }; system.tick(1);
   assert(!sessions.has(j.id) && forged("ponce:iron_rapier").length === 0, "walking away ruins the job");
@@ -638,7 +681,7 @@ console.log("forms shown:", log.length);
 
   d.jobs.smithing.level = 1;
   giveMats("ponce:tuskfang_blade");
-  globalThis.nextFormResponse = [{ canceled: false, selection: order.indexOf("ponce:tuskfang_blade") }, { canceled: false, selection: 0 }];
+  globalThis.nextFormResponse = [{ canceled: false, selection: 0 }, { canceled: false, selection: order.indexOf("ponce:tuskfang_blade") }, { canceled: false, selection: 0 }];
   fireBefore("playerInteractWithBlock", { block: forge, player: j, isFirstEvent: true, cancel: false });
   system.tick(1); await flush();
   assert(!sessions.has(j.id) && count("ponce:glimmer_silver_ingot") === 1, "Tier II needs Smithing 8: no session, materials kept");
@@ -851,7 +894,7 @@ console.log("forms shown:", log.length);
   const put = (id, k) => { c.items[c.items.indexOf(undefined)] = new ItemStack(id, k); };
   const count = (id) => c.items.filter((i) => i?.typeId === id).reduce((a, i) => a + i.amount, 0);
   const forgeWith = async (id, picks) => {
-    globalThis.nextFormResponse = [{ canceled: false, selection: ORDER.findIndex(([x]) => x === id) }, { canceled: false, selection: 0 }, { canceled: false, formValues: picks }];
+    globalThis.nextFormResponse = [{ canceled: false, selection: 0 }, { canceled: false, selection: ORDER.findIndex(([x]) => x === id) }, { canceled: false, selection: 0 }, { canceled: false, formValues: picks }];
     fireBefore("playerInteractWithBlock", { block: forge, player: c, isFirstEvent: true, cancel: false });
     system.tick(1); await flush();
     c.setHeld(new ItemStack("ponce:smith_hammer"));
@@ -2171,7 +2214,7 @@ console.log("forms shown:", log.length);
   const sd = getDataFor(s); sd.starter = "ponce:wayfarers_sword"; sd.jobs.smithing.level = 20;
   const forge = dim.setBlock({ x: 1300, y: 64, z: 1 }, "ponce:smithing_forge");
   for (const m of WEAPON_DEFS["ponce:stormsteel_longsword"].forge.materials) s.items[s.items.indexOf(undefined)] = new ItemStack(m.item, m.count);
-  globalThis.nextFormResponse = [{ canceled: false, selection: ORDER.findIndex(([id]) => id === "ponce:stormsteel_longsword") }, { canceled: false, selection: 0 }];
+  globalThis.nextFormResponse = [{ canceled: false, selection: 0 }, { canceled: false, selection: ORDER.findIndex(([id]) => id === "ponce:stormsteel_longsword") }, { canceled: false, selection: 0 }];
   fireBefore("playerInteractWithBlock", { block: forge, player: s, isFirstEvent: true, cancel: false });
   system.tick(1); await flush();
   s.setHeld(new ItemStack("ponce:smith_hammer"));

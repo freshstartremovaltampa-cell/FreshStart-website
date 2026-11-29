@@ -1,0 +1,46 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ponce:silver_boots",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "ponce_silver_boots",
+      "minecraft:display_name": {
+        "value": "\u00a7bGlimmer Silver Boots"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:wearable": {
+        "slot": "slot.armor.feet",
+        "protection": 2
+      },
+      "minecraft:durability": {
+        "max_durability": 286
+      },
+      "minecraft:enchantable": {
+        "slot": "armor_feet",
+        "value": 16
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "ponce:glimmer_silver_ingot"
+            ],
+            "repair_amount": 95
+          }
+        ]
+      },
+      "minecraft:tags": {
+        "tags": [
+          "ponce:armor",
+          "ponce:armor_tier_3",
+          "ponce:armor_feet"
+        ]
+      }
+    }
+  }
+}

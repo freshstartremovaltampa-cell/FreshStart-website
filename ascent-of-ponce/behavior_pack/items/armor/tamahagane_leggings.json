@@ -1,0 +1,46 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ponce:tamahagane_leggings",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "ponce_tamahagane_leggings",
+      "minecraft:display_name": {
+        "value": "\u00a78Tamahagane Leggings"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:wearable": {
+        "slot": "slot.armor.legs",
+        "protection": 6
+      },
+      "minecraft:durability": {
+        "max_durability": 570
+      },
+      "minecraft:enchantable": {
+        "slot": "armor_legs",
+        "value": 20
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "ponce:tamahagane_ingot"
+            ],
+            "repair_amount": 190
+          }
+        ]
+      },
+      "minecraft:tags": {
+        "tags": [
+          "ponce:armor",
+          "ponce:armor_tier_5",
+          "ponce:armor_legs"
+        ]
+      }
+    }
+  }
+}

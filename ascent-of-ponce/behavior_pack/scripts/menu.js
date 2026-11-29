@@ -20,6 +20,7 @@ import { DIFFICULTY, NPCS } from "./quests_data.js";
 import { FLOORS, mapText, travelToFloor, travelToWorldSpawn, unlockedFloors } from "./floors.js";
 import { equippedSkill } from "./abilities.js";
 import { INFUSIONS, WEAPON_DEFS } from "./weapon_data.js";
+import { ARMOR_DEFS } from "./armor_data.js";
 import { describeInfusion, describeWeaponReq } from "./weapons.js";
 import { itemName } from "./inventory.js";
 
@@ -263,6 +264,15 @@ function infusionList() {
     .map(([id, inf]) => `§f${inf.name} §8(${inf.cost}x ${itemName(id)})§7: ${describeInfusion(inf)}`).join("\n");
 }
 
+function armorList() {
+  const sets = new Map();
+  for (const a of Object.values(ARMOR_DEFS)) {
+    if (!sets.has(a.set)) sets.set(a.set, { smithing: a.forge.smithing, pieces: [] });
+    sets.get(a.set).pieces.push(a.protection);
+  }
+  return [...sets].map(([name, s]) => `§f${name} §8(Smithing ${s.smithing}): §7armor ${s.pieces.join("/")} = §f${s.pieces.reduce((a, b) => a + b, 0)}`).join("\n");
+}
+
 async function openArmory(player) {
   const d = getData(player);
   const byTier = (tier, relic) => Object.values(WEAPON_DEFS).filter((w) => w.tier === tier && (!relic || w.relic === relic))
@@ -278,6 +288,7 @@ async function openArmory(player) {
       `${DIV}\n§bTier II §7- Ironheart + Glimmer Silver + Floor 1 materials, Smithing 8\n${byTier(2)}\n` +
       `${DIV}\n§3Tier III §7- Stormsteel (mined on Floor 3) + Glimmer Silver + Floor 3 drops, Smithing 15\n${byTier(4)}\n` +
       `${DIV}\n§6Tier IV §7- Tamahagane (mined on Floor 5) + Stormsteel + Floor 5 drops, Smithing 22, 3 infusion slots\n${byTier(5)}\n` +
+      `${DIV}\n§fForged armor §7- a helmet, chestplate, leggings and boots in every metal, forged like weapons. Fine and Masterwork pieces soften every hit.\n${armorList()}\n` +
       `${DIV}\n§dRelic §7- Legendary quest rewards; unbreakable, 3 built-in infusions\n${byTier(3, "quest")}\n` +
       `${DIV}\n§2Hydra Relic §7- dropped by the Mire Hydra; Hydra Fang, Hydra's Eye (+10% crit) and Hydra's Thirst (heals 4% of damage dealt)\n${byTier(3, "hydra")}\n` +
       `${DIV}\n§dInfusions §7- optional monster drops added while forging (Tier I: 1 slot, Tier II and III: 2)\n${infusionList()}`

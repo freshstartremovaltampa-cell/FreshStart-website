@@ -8,6 +8,7 @@
 
 import { world, system, EntityDamageCause, EquipmentSlot } from "@minecraft/server";
 import { push } from "./combat.js";
+import { ARMOR_QUALITY_GUARD } from "./weapons.js";
 
 export const REGALIA = ["ponce:kitsune_mask", "ponce:kappa_cuirass", "ponce:tengu_hakama", "ponce:oni_greaves"];
 const SLOTS = [EquipmentSlot?.Head ?? "Head", EquipmentSlot?.Chest ?? "Chest", EquipmentSlot?.Legs ?? "Legs", EquipmentSlot?.Feet ?? "Feet"];
@@ -59,10 +60,29 @@ export function spiritWard(player) {
   return true;
 }
 
+/** Share of each hit the player's Fine and Masterwork forged armor absorbs (capped at 16% for a full Masterwork set). */
+export function forgedArmorGuard(player) {
+  const eq = player.getComponent?.("minecraft:equippable");
+  if (!eq) return 0;
+  let g = 0;
+  for (const slot of SLOTS) {
+    let item;
+    try { item = eq.getEquipment(slot); } catch { continue; }
+    if (!item || !item.typeId.startsWith("ponce:") || REGALIA.includes(item.typeId)) continue;
+    g += ARMOR_QUALITY_GUARD[item.getDynamicProperty?.("ponce:quality")] ?? 0;
+  }
+  return g;
+}
+
 export function registerArmor() {
   system.runInterval(applySetEffects, 20);
-  world.afterEvents.entityHurt.subscribe(({ hurtEntity }) => {
-    if (hurtEntity?.typeId === "minecraft:player" && hurtEntity.isValid) spiritWard(hurtEntity);
+  world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage }) => {
+    if (hurtEntity?.typeId !== "minecraft:player" || !hurtEntity.isValid) return;
+    // Well-forged armor softens the blow (the damage has landed, so give that share back)
+    const guard = forgedArmorGuard(hurtEntity);
+    const h = hurtEntity.getComponent("minecraft:health");
+    if (guard > 0 && h && h.currentValue > 0) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + damage * guard));
+    spiritWard(hurtEntity);
   });
   world.afterEvents.playerLeave.subscribe(({ playerId }) => wardReadyAt.delete(playerId));
 }

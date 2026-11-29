@@ -376,6 +376,66 @@
     },
     "ponce_oni_greaves": {
       "textures": "textures/items/oni_greaves"
+    },
+    "ponce_copper_helmet": {
+      "textures": "textures/items/armor/copper_helmet"
+    },
+    "ponce_copper_chestplate": {
+      "textures": "textures/items/armor/copper_chestplate"
+    },
+    "ponce_copper_leggings": {
+      "textures": "textures/items/armor/copper_leggings"
+    },
+    "ponce_copper_boots": {
+      "textures": "textures/items/armor/copper_boots"
+    },
+    "ponce_ironheart_helmet": {
+      "textures": "textures/items/armor/ironheart_helmet"
+    },
+    "ponce_ironheart_chestplate": {
+      "textures": "textures/items/armor/ironheart_chestplate"
+    },
+    "ponce_ironheart_leggings": {
+      "textures": "textures/items/armor/ironheart_leggings"
+    },
+    "ponce_ironheart_boots": {
+      "textures": "textures/items/armor/ironheart_boots"
+    },
+    "ponce_silver_helmet": {
+      "textures": "textures/items/armor/silver_helmet"
+    },
+    "ponce_silver_chestplate": {
+      "textures": "textures/items/armor/silver_chestplate"
+    },
+    "ponce_silver_leggings": {
+      "textures": "textures/items/armor/silver_leggings"
+    },
+    "ponce_silver_boots": {
+      "textures": "textures/items/armor/silver_boots"
+    },
+    "ponce_stormsteel_helmet": {
+      "textures": "textures/items/armor/stormsteel_helmet"
+    },
+    "ponce_stormsteel_chestplate": {
+      "textures": "textures/items/armor/stormsteel_chestplate"
+    },
+    "ponce_stormsteel_leggings": {
+      "textures": "textures/items/armor/stormsteel_leggings"
+    },
+    "ponce_stormsteel_boots": {
+      "textures": "textures/items/armor/stormsteel_boots"
+    },
+    "ponce_tamahagane_helmet": {
+      "textures": "textures/items/armor/tamahagane_helmet"
+    },
+    "ponce_tamahagane_chestplate": {
+      "textures": "textures/items/armor/tamahagane_chestplate"
+    },
+    "ponce_tamahagane_leggings": {
+      "textures": "textures/items/armor/tamahagane_leggings"
+    },
+    "ponce_tamahagane_boots": {
+      "textures": "textures/items/armor/tamahagane_boots"
     }
   }
 }

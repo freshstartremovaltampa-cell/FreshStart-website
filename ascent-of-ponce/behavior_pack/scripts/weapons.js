@@ -144,3 +144,19 @@ export function wearWeapon(player, slot = EquipmentSlot.Mainhand) {
   dur.damage += amount;
   eq.setEquipment(slot, item);
 }
+
+// ---------- Forged armor ----------
+
+/** Extra share of each incoming hit a forged armor piece absorbs, by quality (on top of its armor points). */
+export const ARMOR_QUALITY_GUARD = { crude: 0, standard: 0, fine: 0.02, masterwork: 0.04 };
+
+/** Tooltip for a forged armor piece. */
+export function armorLore(def, quality = "standard") {
+  const q = QUALITIES[quality] ?? QUALITIES.standard;
+  const guard = ARMOR_QUALITY_GUARD[quality] ?? 0;
+  return [
+    `§7${def.set} ${def.type} §8- forged armor`,
+    `§7Armor: §f${def.protection}`,
+    `§7Quality: ${q.name}${guard ? ` §7(softens every hit by §a${Math.round(guard * 100)}%§7)` : quality === "crude" ? " §7(started worn)" : ""}`,
+  ];
+}

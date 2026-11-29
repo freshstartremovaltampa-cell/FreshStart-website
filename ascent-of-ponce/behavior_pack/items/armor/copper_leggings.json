@@ -1,0 +1,46 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ponce:copper_leggings",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "ponce_copper_leggings",
+      "minecraft:display_name": {
+        "value": "\u00a76Ember Copper Leggings"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:wearable": {
+        "slot": "slot.armor.legs",
+        "protection": 2
+      },
+      "minecraft:durability": {
+        "max_durability": 135
+      },
+      "minecraft:enchantable": {
+        "slot": "armor_legs",
+        "value": 12
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "ponce:ember_copper_ingot"
+            ],
+            "repair_amount": 45
+          }
+        ]
+      },
+      "minecraft:tags": {
+        "tags": [
+          "ponce:armor",
+          "ponce:armor_tier_1",
+          "ponce:armor_legs"
+        ]
+      }
+    }
+  }
+}
