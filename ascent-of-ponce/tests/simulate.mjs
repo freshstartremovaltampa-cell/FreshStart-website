@@ -1827,6 +1827,30 @@ console.log("forms shown:", log.length);
   world.players.splice(world.players.indexOf(dv), 1);
 }
 
+// ================= The edge of the world =================
+{
+  const floors = await import("../behavior_pack/scripts/floors.js");
+  for (const f of floors.FLOORS) {
+    const g = f.gen, C = g.FLOOR.center;
+    let edge = g.FLOOR.radius - 40;
+    while (g.onIsland(C.x + edge, C.z)) edge++;
+    const ep = makePlayer(`Edge${g.FLOOR.id}`); world.players.push(ep);
+    Object.assign(ep, { dimension: dim, getGameMode: () => "Survival", isFlying: false });
+    ep.location = { x: C.x + edge + 1.5, y: g.FLOOR.base + 2, z: C.z + 0.5 }; ep.teleportedTo = undefined;
+    system.tick(3);
+    const back = ep.teleportedTo;
+    if (!back || !g.onIsland(Math.floor(back.x), Math.floor(back.z)) || back.x > C.x + edge) assert(false, `floor ${g.FLOOR.id}: stepping off the edge sets you back on the island`);
+    ep.location = { x: C.x + edge - 3.5, y: g.FLOOR.base + 2, z: C.z + 0.5 }; ep.teleportedTo = undefined;
+    system.tick(3);
+    if (ep.teleportedTo) assert(false, `floor ${g.FLOOR.id}: walking near the edge leaves you alone`);
+    ep.location = { x: C.x + edge + 1.5, y: g.FLOOR.base + 2, z: C.z + 0.5 }; ep.isFlying = true; ep.teleportedTo = undefined;
+    system.tick(3);
+    if (ep.teleportedTo) assert(false, `floor ${g.FLOOR.id}: flying players can leave the island`);
+    world.players.splice(world.players.indexOf(ep), 1);
+  }
+  assert(true, "on every floor, stepping off the edge sets you back on solid ground (flying players roam free)");
+}
+
 // ================= World defaults =================
 {
   const GR = await import("../behavior_pack/scripts/gamerules.js");

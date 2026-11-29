@@ -313,6 +313,54 @@ export function travelToWorldSpawn(player) {
 }
 
 /** Catch players who fall off a floor and bring them back to its town. */
+// ---------- The edge of the world ----------
+// An unseen wind keeps players on the islands: step past an island's edge and you're set back on solid
+// ground just inside it, before you can fall. Flying (creative) players can still roam freely.
+// Works on floors already built, since it needs no blocks.
+const edgeNotice = new Map(); // player id -> tick of the last message
+
+/** True if a body at (x, z) still has island under some part of it (players are 0.6 wide). */
+function overIsland(g, x, z) {
+  for (const [dx, dz] of [[0, 0], [0.3, 0.3], [-0.3, 0.3], [0.3, -0.3], [-0.3, -0.3]]) if (g.onIsland(Math.floor(x + dx), Math.floor(z + dz))) return true;
+  return false;
+}
+
+/** The nearest safe spot inside the island's edge, walking from (x, z) toward the floor's center. */
+export function edgeSafeSpot(f, x, z) {
+  const g = f.gen, C = g.FLOOR.center;
+  const dx = C.x - x, dz = C.z - z, len = Math.hypot(dx, dz) || 1;
+  for (let step = 0; step < 60; step++) {
+    const px = x + (dx / len) * step, pz = z + (dz / len) * step;
+    if (g.onIsland(Math.floor(px), Math.floor(pz))) {
+      const sx = Math.floor(px + (dx / len) * 2) + 0.5, sz = Math.floor(pz + (dz / len) * 2) + 0.5; // two blocks in from the edge
+      return { x: sx, y: g.surfaceY(Math.floor(sx), Math.floor(sz)) + 1, z: sz };
+    }
+  }
+  return undefined;
+}
+
+function edgeGuard() {
+  for (const p of world.getAllPlayers()) {
+    if (!p.isValid || p.dimension.id !== world.getDimension(DIM).id || p.isFlying) continue;
+    if (IGNORED_MODES.includes(p.getGameMode?.())) continue;
+    const { x, y, z } = p.location;
+    for (const f of FLOORS) {
+      const F = f.gen.FLOOR;
+      if (y < F.base - 40 || y > F.base + 130) continue;
+      if (Math.hypot(x - F.center.x, z - F.center.z) > F.radius + 40) continue;
+      if (overIsland(f.gen, x, z)) break;
+      const spot = edgeSafeSpot(f, x, z);
+      if (!spot) break;
+      try { p.teleport(spot, { keepVelocity: false }); } catch { /* ignore */ }
+      if ((edgeNotice.get(p.id) ?? -1000) < system.currentTick - 200) {
+        edgeNotice.set(p.id, system.currentTick);
+        p.onScreenDisplay.setActionBar("§7An unseen wind sets you back on solid ground.");
+      }
+      break;
+    }
+  }
+}
+
 function rescueFallers() {
   for (const p of world.getAllPlayers()) {
     if (p.dimension.id !== world.getDimension(DIM).id) continue;
@@ -472,6 +520,7 @@ function fogTick() {
 export function registerFloors() {
   system.runInterval(buildTick, 1);
   system.runInterval(rescueFallers, 10);
+  system.runInterval(edgeGuard, 2);
   system.runInterval(spawnTick, SPAWN.everyTicks);
   system.runInterval(fogTick, 20);
   system.runInterval(catchUpNpcs, 200);
