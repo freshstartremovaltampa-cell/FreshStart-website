@@ -290,7 +290,7 @@ async function openArmory(player) {
       `${DIV}\n§6Tier IV §7- Tamahagane (mined on Floor 5) + Stormsteel + Floor 5 drops, Smithing 22, 3 infusion slots\n${byTier(5)}\n` +
       `${DIV}\n§fForged armor §7- a helmet, chestplate, leggings and boots in every metal, forged like weapons. Fine and Masterwork pieces soften every hit.\n${armorList()}\n` +
       `${DIV}\n§dArmor infusions §7- optional monster drops added while forging armor (Copper and Ironheart: 1 slot, Glimmer Silver and Stormsteel: 2, Tamahagane: 3)\n` +
-      `${Object.entries(ARMOR_INFUSIONS).map(([id, i]) => `§f${i.name} §8(${i.cost}x ${itemName(id)})§7: ${describeArmorInfusion(i)}`).join("\n")}\n` +
+      `${Object.entries(ARMOR_INFUSIONS).map(([id, i]) => `§f${i.name} §8(${i.cost}x ${itemName(id)})§7: ${describeArmorInfusion(i)}${i.uniqueOnly ? " §d(unique armor only, at the Infusion Table)" : ""}`).join("\n")}\n` +
       `${DIV}\n§dRelic §7- Legendary quest rewards; unbreakable, 3 built-in infusions\n${byTier(3, "quest")}\n` +
       `${DIV}\n§2Hydra Relic §7- dropped by the Mire Hydra; Hydra Fang, Hydra's Eye (+10% crit) and Hydra's Thirst (heals 4% of damage dealt)\n${byTier(3, "hydra")}\n` +
       `${DIV}\n§dInfusions §7- optional monster drops added while forging (Tier I: 1 slot, Tier II and III: 2)\n${infusionList()}`

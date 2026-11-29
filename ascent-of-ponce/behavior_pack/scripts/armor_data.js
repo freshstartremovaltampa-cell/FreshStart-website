@@ -596,5 +596,12 @@ export const ARMOR_INFUSIONS = {
     "cost": 1,
     "guard": 0.03,
     "thorns": 0.15
+  },
+  "ponce:yokai_soul": {
+    "name": "Spirit Veil",
+    "cost": 1,
+    "evade": 0.08,
+    "guard": 0.02,
+    "uniqueOnly": true
   }
 };

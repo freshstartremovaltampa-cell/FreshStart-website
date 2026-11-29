@@ -34,6 +34,8 @@ METALS = [
 #   guard       share of every hit the piece takes off (on top of its armor points)
 #   thorns      share of a blow's damage reflected back at the attacker
 #   durability  the piece wears slower (a share of its wear is undone)
+#   evade       chance to slip a hit entirely (Spirit Veil only)
+# uniqueOnly: bound only into unique armor at the Infusion Table, never at the forge
 ARMOR_INFUSIONS = {
     # Floor 1
     "ponce:boar_hide": {"name": "Hide Lining", "cost": 2, "durability": 0.3},
@@ -63,6 +65,8 @@ ARMOR_INFUSIONS = {
     "ponce:sickle_claw": {"name": "Sickle Edges", "cost": 2, "thorns": 0.1},
     "ponce:kappa_scale": {"name": "Kappa Scale", "cost": 1, "guard": 0.04, "durability": 0.4},
     "ponce:oni_horn": {"name": "Oni Horn", "cost": 1, "guard": 0.03, "thorns": 0.15},
+    # The Yokai Soul: the Infusion Table's fuel, and an infusion of its own for unique armor
+    "ponce:yokai_soul": {"name": "Spirit Veil", "cost": 1, "evade": 0.08, "guard": 0.02, "uniqueOnly": True},
 }
 SLOTS = {1: 1, 2: 1, 3: 2, 4: 2, 5: 3}  # infusion slots per metal tier
 

@@ -179,6 +179,7 @@ Models, textures, loot and spawn rules come from `tools/gen_mobs.py`. Edit it an
   | Sickle Edges | 2 Sickle Claw | 10% thorns |
   | Kappa Scale | 1 Kappa Scale | +4% guard, 40% slower wear |
   | Oni Horn | 1 Oni Horn | +3% guard, 15% thorns |
+  | Spirit Veil | 1 Yokai Soul | +2% guard, 8% chance to slip a hit entirely (unique armor only, at the Infusion Table) |
 - **Infusions (optional)**: after picking a weapon, add Floor 1 monster drops to change its stats. Tier I has 1 slot and Tier II has 2. The cost is on top of the recipe. Infusions change stats only, never abilities, and they show in the weapon's name and tooltip:
 
   | Infusion | Cost | Effect |
@@ -482,7 +483,7 @@ Unlocked by beating the Frost Giant (the Frozen Cirque's gate now leads here). R
 
 The Regalia is a little stronger than forged Tamahagane in raw stats (23 armor vs 20, and more durability on every piece), on top of its set effects. Forged armor's edge is quality and infusions.
 
-**Infusing the Regalia: the Infusion Table**: unique armor can't be forged, so it's infused afterwards at an **Infusion Table** (Smithing 18). One stands beside Sayo in the palace's entrance hall, and you can craft your own (a Yokai Soul over two Tamahagane Ingots, on dark oak planks). Use the table, put in a Regalia piece from your inventory (take it off first), and choose the monster drops to bind into its **2 infusion slots** (the armor infusions: guard, thorns, durability). Each infusing is **powered by one Yokai Soul**, which the palace's three yokai mini-bosses drop **15%** of the time. Infusions the piece already has stay for free; only new ones cost their drops (and the soul), and changing one replaces it. Infusions show in the tooltip and stack with the set effects.
+**Infusing the Regalia: the Infusion Table**: unique armor can't be forged, so it's infused afterwards at an **Infusion Table** (Smithing 18). One stands beside Sayo in the palace's entrance hall, and you can craft your own (a Yokai Soul over two Tamahagane Ingots, on dark oak planks). Use the table, put in a Regalia piece from your inventory (take it off first), and choose the monster drops to bind into its **2 infusion slots** (the armor infusions: guard, thorns, durability). Each infusing is **powered by one Yokai Soul**, which the palace's three yokai mini-bosses drop **15%** of the time. Infusions the piece already has stay for free; only new ones cost their drops (and the soul), and changing one replaces it. Infusions show in the tooltip and stack with the set effects. The **Yokai Soul is also an infusion of its own: Spirit Veil** (+2% guard and an **8% chance to slip a hit entirely**, taking no damage). It can only be bound into unique armor at the table, never at the forge, and binding it takes two souls: one to bind, one to power the table.
 
 - **2 pieces**: Speed I.
 - **All 4, "Night Parade of a Hundred Yokai"**: Resistance I, **+10% damage**, and the **Spirit Ward**: when a hit drops you below 30% health, foxfire bursts from you, hurling back and burning nearby enemies, and you heal 8 HP. Once a minute.

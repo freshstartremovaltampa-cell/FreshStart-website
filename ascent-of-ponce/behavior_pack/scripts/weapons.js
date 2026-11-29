@@ -157,6 +157,7 @@ export function describeArmorInfusion(inf) {
   if (inf.guard) parts.push(`+${Math.round(inf.guard * 100)}% guard`);
   if (inf.thorns) parts.push(`${Math.round(inf.thorns * 100)}% thorns`);
   if (inf.durability) parts.push(`${Math.round(inf.durability * 100)}% slower wear`);
+  if (inf.evade) parts.push(`${Math.round(inf.evade * 100)}% chance to slip a hit entirely`);
   return parts.join(", ");
 }
 

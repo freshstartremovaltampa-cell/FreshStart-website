@@ -112,7 +112,7 @@ export function totalMaterials(mats, infusions, table = INFUSIONS) {
 
 /** Infusions the player can afford on top of the recipe's own materials. */
 function affordableInfusions(player, mats, table = INFUSIONS) {
-  return Object.keys(table).filter((id) => !table[id].relicOnly && hasAll(player, totalMaterials(mats, [id], table)));
+  return Object.keys(table).filter((id) => !table[id].relicOnly && !table[id].uniqueOnly && hasAll(player, totalMaterials(mats, [id], table)));
 }
 
 /** Weapons and armor take different infusions (armor: guard, thorns, durability). */

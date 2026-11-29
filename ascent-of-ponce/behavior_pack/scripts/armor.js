@@ -85,6 +85,12 @@ export function forgedArmorGuard(player) {
   return pieces.reduce((g, p) => g + (ARMOR_QUALITY_GUARD[p.quality] ?? 0) + p.infusions.reduce((n, i) => n + (i.guard ?? 0), 0), 0);
 }
 
+/** Chance to slip a hit entirely (the Yokai Soul's Spirit Veil, unique armor only). */
+export function armorEvade(player) {
+  const { pieces = [] } = forgedPieces(player);
+  return pieces.reduce((t, p) => t + p.infusions.reduce((n, i) => n + (i.evade ?? 0), 0), 0);
+}
+
 /** Share of a blow's damage reflected back at the attacker by thorns infusions. */
 export function forgedArmorThorns(player) {
   const { pieces = [] } = forgedPieces(player);
@@ -109,8 +115,16 @@ export function registerArmor() {
   world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage, damageSource }) => {
     if (hurtEntity?.typeId !== "minecraft:player" || !hurtEntity.isValid) return;
     // Well-forged armor softens the blow (the damage has landed, so give that share back)
-    const guard = forgedArmorGuard(hurtEntity);
     const h = hurtEntity.getComponent("minecraft:health");
+    // Spirit Veil: sometimes the blow passes straight through you
+    const evade = armorEvade(hurtEntity);
+    const veiled = evade > 0 && h && h.currentValue > 0 && Math.random() < evade;
+    if (veiled) {
+      h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + damage));
+      hurtEntity.onScreenDisplay?.setActionBar("§b~ Spirit Veil ~ §7the blow passes through you");
+      try { hurtEntity.dimension.spawnParticle("minecraft:soul_particle", hurtEntity.location); } catch { /* ignore */ }
+    }
+    const guard = veiled ? 0 : forgedArmorGuard(hurtEntity);
     if (guard > 0 && h && h.currentValue > 0) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + damage * guard));
     // Thorns: a share of the blow goes back at whoever struck
     const attacker = damageSource?.damagingEntity;

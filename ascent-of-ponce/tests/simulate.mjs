@@ -745,6 +745,20 @@ console.log("forms shown:", log.length);
     j.items[j.items.indexOf(undefined)] = new ItemStack("ponce:yokai_soul", 1);
     await infuse([ids.indexOf("ponce:oni_horn") + 1, 0]);
     assert(F.itemInfusions(j.items.find((i) => i?.typeId === "ponce:kitsune_mask")).length === 2 && j.msgs.some((m) => m.includes("don't have the materials")), "without the drops, nothing changes");
+    // The Yokai Soul is also an infusion of its own: Spirit Veil, for unique armor only
+    assert(ARMOR_INFUSIONS["ponce:yokai_soul"]?.uniqueOnly && ARMOR_INFUSIONS["ponce:yokai_soul"].evade > 0, "a Yokai Soul can be bound as Spirit Veil (unique armor only, never at the forge)");
+    j.items[j.items.indexOf(undefined)] = new ItemStack("ponce:yokai_soul", 1);
+    await infuse([ids.indexOf("ponce:frozen_heart") + 1, ids.indexOf("ponce:yokai_soul") + 1]);
+    const veiled = j.items.find((i) => i?.typeId === "ponce:kitsune_mask");
+    assert(F.itemInfusions(veiled).includes("ponce:yokai_soul") && count("ponce:yokai_soul") === 0 && veiled.lore.some((l) => l.includes("Spirit Veil")),
+      "binding Spirit Veil takes two souls: one to bind, one to power the table");
+    j.armor = { Head: veiled };
+    assert(Math.abs(AR.armorEvade(j) - 0.08) < 1e-9, "Spirit Veil: an 8% chance to slip a hit");
+    const realR = Math.random; Math.random = () => 0.01;
+    j.health.currentValue = 20; j.applyDamage(10, {});
+    Math.random = realR;
+    assert(j.health.currentValue === 20 && j.actionBar?.includes("Spirit Veil"), "...and when it does, the blow passes straight through you");
+    j.armor = {};
 
     globalThis.nextFormResponse = [{ canceled: false, selection: 1 }, { canceled: false, selection: F.ARMOR_ORDER.findIndex(([x]) => x === "ponce:tamahagane_helmet") }, { canceled: false, selection: 0 }];
     fireBefore("playerInteractWithBlock", { block: forge, player: j, isFirstEvent: true, cancel: false });
