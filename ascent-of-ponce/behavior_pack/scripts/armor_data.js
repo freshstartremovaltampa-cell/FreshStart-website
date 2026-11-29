@@ -13,7 +13,7 @@ export const ARMOR_DEFS = {
     "forge": {
       "smithing": 1,
       "xp": 20,
-      "slots": 0,
+      "slots": 1,
       "materials": [
         {
           "item": "ponce:ember_copper_ingot",
@@ -34,7 +34,7 @@ export const ARMOR_DEFS = {
     "forge": {
       "smithing": 1,
       "xp": 28,
-      "slots": 0,
+      "slots": 1,
       "materials": [
         {
           "item": "ponce:ember_copper_ingot",
@@ -55,7 +55,7 @@ export const ARMOR_DEFS = {
     "forge": {
       "smithing": 1,
       "xp": 24,
-      "slots": 0,
+      "slots": 1,
       "materials": [
         {
           "item": "ponce:ember_copper_ingot",
@@ -76,7 +76,7 @@ export const ARMOR_DEFS = {
     "forge": {
       "smithing": 1,
       "xp": 16,
-      "slots": 0,
+      "slots": 1,
       "materials": [
         {
           "item": "ponce:ember_copper_ingot",
@@ -97,7 +97,7 @@ export const ARMOR_DEFS = {
     "forge": {
       "smithing": 4,
       "xp": 40,
-      "slots": 0,
+      "slots": 1,
       "materials": [
         {
           "item": "ponce:ironheart_ingot",
@@ -118,7 +118,7 @@ export const ARMOR_DEFS = {
     "forge": {
       "smithing": 4,
       "xp": 56,
-      "slots": 0,
+      "slots": 1,
       "materials": [
         {
           "item": "ponce:ironheart_ingot",
@@ -139,7 +139,7 @@ export const ARMOR_DEFS = {
     "forge": {
       "smithing": 4,
       "xp": 48,
-      "slots": 0,
+      "slots": 1,
       "materials": [
         {
           "item": "ponce:ironheart_ingot",
@@ -160,7 +160,7 @@ export const ARMOR_DEFS = {
     "forge": {
       "smithing": 4,
       "xp": 32,
-      "slots": 0,
+      "slots": 1,
       "materials": [
         {
           "item": "ponce:ironheart_ingot",
@@ -181,7 +181,7 @@ export const ARMOR_DEFS = {
     "forge": {
       "smithing": 10,
       "xp": 70,
-      "slots": 0,
+      "slots": 2,
       "materials": [
         {
           "item": "ponce:glimmer_silver_ingot",
@@ -206,7 +206,7 @@ export const ARMOR_DEFS = {
     "forge": {
       "smithing": 10,
       "xp": 98,
-      "slots": 0,
+      "slots": 2,
       "materials": [
         {
           "item": "ponce:glimmer_silver_ingot",
@@ -231,7 +231,7 @@ export const ARMOR_DEFS = {
     "forge": {
       "smithing": 10,
       "xp": 84,
-      "slots": 0,
+      "slots": 2,
       "materials": [
         {
           "item": "ponce:glimmer_silver_ingot",
@@ -256,7 +256,7 @@ export const ARMOR_DEFS = {
     "forge": {
       "smithing": 10,
       "xp": 56,
-      "slots": 0,
+      "slots": 2,
       "materials": [
         {
           "item": "ponce:glimmer_silver_ingot",
@@ -281,7 +281,7 @@ export const ARMOR_DEFS = {
     "forge": {
       "smithing": 16,
       "xp": 120,
-      "slots": 0,
+      "slots": 2,
       "materials": [
         {
           "item": "ponce:stormsteel_ingot",
@@ -306,7 +306,7 @@ export const ARMOR_DEFS = {
     "forge": {
       "smithing": 16,
       "xp": 168,
-      "slots": 0,
+      "slots": 2,
       "materials": [
         {
           "item": "ponce:stormsteel_ingot",
@@ -331,7 +331,7 @@ export const ARMOR_DEFS = {
     "forge": {
       "smithing": 16,
       "xp": 144,
-      "slots": 0,
+      "slots": 2,
       "materials": [
         {
           "item": "ponce:stormsteel_ingot",
@@ -356,7 +356,7 @@ export const ARMOR_DEFS = {
     "forge": {
       "smithing": 16,
       "xp": 96,
-      "slots": 0,
+      "slots": 2,
       "materials": [
         {
           "item": "ponce:stormsteel_ingot",
@@ -381,7 +381,7 @@ export const ARMOR_DEFS = {
     "forge": {
       "smithing": 22,
       "xp": 180,
-      "slots": 0,
+      "slots": 3,
       "materials": [
         {
           "item": "ponce:tamahagane_ingot",
@@ -406,7 +406,7 @@ export const ARMOR_DEFS = {
     "forge": {
       "smithing": 22,
       "xp": 252,
-      "slots": 0,
+      "slots": 3,
       "materials": [
         {
           "item": "ponce:tamahagane_ingot",
@@ -431,7 +431,7 @@ export const ARMOR_DEFS = {
     "forge": {
       "smithing": 22,
       "xp": 216,
-      "slots": 0,
+      "slots": 3,
       "materials": [
         {
           "item": "ponce:tamahagane_ingot",
@@ -456,7 +456,7 @@ export const ARMOR_DEFS = {
     "forge": {
       "smithing": 22,
       "xp": 144,
-      "slots": 0,
+      "slots": 3,
       "materials": [
         {
           "item": "ponce:tamahagane_ingot",
@@ -468,5 +468,133 @@ export const ARMOR_DEFS = {
         }
       ]
     }
+  }
+};
+
+export const ARMOR_INFUSIONS = {
+  "ponce:boar_hide": {
+    "name": "Hide Lining",
+    "cost": 2,
+    "durability": 0.3
+  },
+  "ponce:moss_clump": {
+    "name": "Moss Padding",
+    "cost": 3,
+    "guard": 0.01,
+    "durability": 0.15
+  },
+  "ponce:thorn_quill": {
+    "name": "Quill Spikes",
+    "cost": 3,
+    "thorns": 0.1
+  },
+  "ponce:boar_tusk": {
+    "name": "Tusk Studs",
+    "cost": 2,
+    "thorns": 0.08
+  },
+  "ponce:golemite_core": {
+    "name": "Stone Core",
+    "cost": 1,
+    "guard": 0.03
+  },
+  "ponce:boar_king_crest": {
+    "name": "King's Crest",
+    "cost": 1,
+    "guard": 0.02,
+    "thorns": 0.05
+  },
+  "ponce:frog_skin": {
+    "name": "Frogskin Seal",
+    "cost": 3,
+    "durability": 0.25
+  },
+  "ponce:gator_hide": {
+    "name": "Gator Plating",
+    "cost": 2,
+    "guard": 0.02,
+    "durability": 0.3
+  },
+  "ponce:gator_tooth": {
+    "name": "Gator Teeth",
+    "cost": 2,
+    "thorns": 0.1
+  },
+  "ponce:hydra_scale": {
+    "name": "Hydra Scale",
+    "cost": 2,
+    "guard": 0.03,
+    "durability": 0.4
+  },
+  "ponce:hydra_fang": {
+    "name": "Hydra Fangs",
+    "cost": 1,
+    "thorns": 0.15
+  },
+  "ponce:highland_hide": {
+    "name": "Highland Lining",
+    "cost": 3,
+    "guard": 0.01,
+    "durability": 0.35
+  },
+  "ponce:lizard_scale": {
+    "name": "Lizard Scales",
+    "cost": 2,
+    "guard": 0.02
+  },
+  "ponce:bull_horn": {
+    "name": "Horn Spikes",
+    "cost": 2,
+    "thorns": 0.1
+  },
+  "ponce:thunder_horn": {
+    "name": "Thunder Horn",
+    "cost": 1,
+    "guard": 0.03,
+    "thorns": 0.1
+  },
+  "ponce:frost_pelt": {
+    "name": "Frost Pelt",
+    "cost": 3,
+    "guard": 0.01,
+    "durability": 0.3
+  },
+  "ponce:glacier_shell": {
+    "name": "Glacier Shell",
+    "cost": 2,
+    "guard": 0.03
+  },
+  "ponce:troll_tusk": {
+    "name": "Troll Tusks",
+    "cost": 1,
+    "thorns": 0.12
+  },
+  "ponce:frozen_heart": {
+    "name": "Frozen Heart",
+    "cost": 1,
+    "guard": 0.04
+  },
+  "ponce:tanuki_leaf": {
+    "name": "Tanuki Leaf",
+    "cost": 3,
+    "guard": 0.02,
+    "durability": 0.3
+  },
+  "ponce:sickle_claw": {
+    "name": "Sickle Edges",
+    "cost": 2,
+    "thorns": 0.1
+  },
+  "ponce:kappa_scale": {
+    "name": "Kappa Scale",
+    "cost": 1,
+    "guard": 0.04,
+    "durability": 0.4
+  },
+  "ponce:oni_horn": {
+    "name": "Oni Horn",
+    "cost": 1,
+    "guard": 0.03,
+    "thorns": 0.15
   }
 };

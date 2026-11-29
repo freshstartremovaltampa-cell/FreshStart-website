@@ -1,5 +1,6 @@
 // Ponce weapons: requirements, durability and item tooltips.
 
+import { ARMOR_INFUSIONS } from "./armor_data.js";
 import { EquipmentSlot } from "@minecraft/server";
 import { STATS, WEAPONS, WEAPON_HANDLING } from "./config.js";
 import { INFUSIONS, WEAPON_DEFS } from "./weapon_data.js";
@@ -150,13 +151,27 @@ export function wearWeapon(player, slot = EquipmentSlot.Mainhand) {
 /** Extra share of each incoming hit a forged armor piece absorbs, by quality (on top of its armor points). */
 export const ARMOR_QUALITY_GUARD = { crude: 0, standard: 0, fine: 0.02, masterwork: 0.04 };
 
+/** "+3% guard, +10% thorns" for an armor infusion. */
+export function describeArmorInfusion(inf) {
+  const parts = [];
+  if (inf.guard) parts.push(`+${Math.round(inf.guard * 100)}% guard`);
+  if (inf.thorns) parts.push(`${Math.round(inf.thorns * 100)}% thorns`);
+  if (inf.durability) parts.push(`${Math.round(inf.durability * 100)}% slower wear`);
+  return parts.join(", ");
+}
+
 /** Tooltip for a forged armor piece. */
-export function armorLore(def, quality = "standard") {
+export function armorLore(def, quality = "standard", infusions = []) {
   const q = QUALITIES[quality] ?? QUALITIES.standard;
   const guard = ARMOR_QUALITY_GUARD[quality] ?? 0;
-  return [
+  const lines = [
     `§7${def.set} ${def.type} §8- forged armor`,
     `§7Armor: §f${def.protection}`,
     `§7Quality: ${q.name}${guard ? ` §7(softens every hit by §a${Math.round(guard * 100)}%§7)` : quality === "crude" ? " §7(started worn)" : ""}`,
   ];
+  for (const id of infusions) {
+    const inf = ARMOR_INFUSIONS[id];
+    if (inf) lines.push(`§d+ ${inf.name}: §7${describeArmorInfusion(inf)}`);
+  }
+  return lines;
 }

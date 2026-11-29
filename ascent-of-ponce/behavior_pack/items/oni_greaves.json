@@ -18,7 +18,7 @@
         "protection": 3
       },
       "minecraft:durability": {
-        "max_durability": 560
+        "max_durability": 600
       },
       "minecraft:enchantable": {
         "slot": "armor_feet",
@@ -30,7 +30,7 @@
             "items": [
               "ponce:tamahagane_ingot"
             ],
-            "repair_amount": 186
+            "repair_amount": 200
           }
         ]
       },

@@ -494,10 +494,10 @@ def oni():
 
 ARMOR = [
     # key, name, slot, wearable slot, protection, durability, enchant slot, layer, geometry, parent variable
-    ("kitsune_mask", "§bKitsune Mask", "head", "slot.armor.head", 3, 520, "armor_head", 1, "helmet", "helmet_layer_visible"),
-    ("kappa_cuirass", "§aKappa Shell Cuirass", "chest", "slot.armor.chest", 8, 640, "armor_torso", 1, "chestplate", "chest_layer_visible"),
-    ("tengu_hakama", "§8Tengu Hakama", "legs", "slot.armor.legs", 6, 600, "armor_legs", 2, "leggings", "leg_layer_visible"),
-    ("oni_greaves", "§cOni-Iron Greaves", "feet", "slot.armor.feet", 3, 560, "armor_feet", 1, "boots", "boot_layer_visible"),
+    ("kitsune_mask", "§bKitsune Mask", "head", "slot.armor.head", 4, 560, "armor_head", 1, "helmet", "helmet_layer_visible"),
+    ("kappa_cuirass", "§aKappa Shell Cuirass", "chest", "slot.armor.chest", 9, 720, "armor_torso", 1, "chestplate", "chest_layer_visible"),
+    ("tengu_hakama", "§8Tengu Hakama", "legs", "slot.armor.legs", 7, 680, "armor_legs", 2, "leggings", "leg_layer_visible"),
+    ("oni_greaves", "§cOni-Iron Greaves", "feet", "slot.armor.feet", 3, 600, "armor_feet", 1, "boots", "boot_layer_visible"),
 ]
 
 

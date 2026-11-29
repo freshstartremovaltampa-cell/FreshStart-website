@@ -15,10 +15,10 @@
       "minecraft:max_stack_size": 1,
       "minecraft:wearable": {
         "slot": "slot.armor.legs",
-        "protection": 6
+        "protection": 7
       },
       "minecraft:durability": {
-        "max_durability": 600
+        "max_durability": 680
       },
       "minecraft:enchantable": {
         "slot": "armor_legs",
@@ -30,7 +30,7 @@
             "items": [
               "ponce:tamahagane_ingot"
             ],
-            "repair_amount": 200
+            "repair_amount": 226
           }
         ]
       },

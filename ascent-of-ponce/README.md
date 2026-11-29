@@ -148,7 +148,37 @@ Models, textures, loot and spawn rules come from `tools/gen_mobs.py`. Edit it an
   | Stormsteel | 16 | Stormsteel Ingots + 1 Glimmer Silver Ingot | 3 / 7 / 6 / 3 |
   | Tamahagane | 22 | Tamahagane Ingots + 1 Stormsteel Ingot | 3 / 8 / 6 / 3 |
 
-  Quality matters for armor too: **Crude** pieces start worn, while **Fine** and **Masterwork** pieces soften every hit you take by 2% and 4% each (up to 16% for a full Masterwork set), on top of their armor points. Armor is repaired with its metal's ingots. The Armory page lists every set.
+  Quality matters for armor too: **Crude** pieces start worn, while **Fine** and **Masterwork** pieces soften every hit you take by 2% and 4% each (up to 16% for a full Masterwork set), on top of their armor points. Armor is repaired with its metal's ingots. Smithing level is the only requirement: anyone can wear what they can forge. The Armory page lists every set.
+- **Armor infusions (optional)**: armor takes monster drops too (Copper and Ironheart: 1 slot; Glimmer Silver and Stormsteel: 2; Tamahagane: 3), with armor stats instead of weapon stats:
+  - **Guard**: takes a share off every hit you take (adds to the quality bonus).
+  - **Thorns**: reflects a share of each blow back at whoever struck you.
+  - **Durability**: the piece wears slower.
+
+  | Infusion | Cost | Effect |
+  |---|---|---|
+  | Hide Lining | 2 Boar Hide | 30% slower wear |
+  | Moss Padding | 3 Moss Clump | +1% guard, 15% slower wear |
+  | Quill Spikes | 3 Thorn Quill | 10% thorns |
+  | Tusk Studs | 2 Boar Tusk | 8% thorns |
+  | Stone Core | 1 Golemite Core | +3% guard |
+  | King's Crest | 1 Boar King's Crest | +2% guard, 5% thorns |
+  | Frogskin Seal | 3 Frog Skin | 25% slower wear |
+  | Gator Plating | 2 Gator Hide | +2% guard, 30% slower wear |
+  | Gator Teeth | 2 Gator Tooth | 10% thorns |
+  | Hydra Scale | 2 Hydra Scale | +3% guard, 40% slower wear |
+  | Hydra Fangs | 1 Hydra Fang | 15% thorns |
+  | Highland Lining | 3 Highland Hide | +1% guard, 35% slower wear |
+  | Lizard Scales | 2 Lizard Scale | +2% guard |
+  | Horn Spikes | 2 Bull Horn | 10% thorns |
+  | Thunder Horn | 1 Thunder Horn | +3% guard, 10% thorns |
+  | Frost Pelt | 3 Frost Pelt | +1% guard, 30% slower wear |
+  | Glacier Shell | 2 Glacier Shell | +3% guard |
+  | Troll Tusks | 1 Troll Tusk | 12% thorns |
+  | Frozen Heart | 1 Frozen Heart | +4% guard |
+  | Tanuki Leaf | 3 Tanuki Leaf | +2% guard, 30% slower wear |
+  | Sickle Edges | 2 Sickle Claw | 10% thorns |
+  | Kappa Scale | 1 Kappa Scale | +4% guard, 40% slower wear |
+  | Oni Horn | 1 Oni Horn | +3% guard, 15% thorns |
 - **Infusions (optional)**: after picking a weapon, add Floor 1 monster drops to change its stats. Tier I has 1 slot and Tier II has 2. The cost is on top of the recipe. Infusions change stats only, never abilities, and they show in the weapon's name and tooltip:
 
   | Infusion | Cost | Effect |
@@ -445,10 +475,12 @@ Unlocked by beating the Frost Giant (the Frozen Cirque's gate now leads here). R
 ### The Yokai Regalia (armor set)
 | Piece | From | Armor |
 |---|---|---|
-| Kitsune Mask (helmet) | Kasumi | 3 |
-| Kappa Shell Cuirass (chestplate) | Mizuchi | 8 |
-| Tengu Hakama (leggings) | Hayate | 6 |
+| Kitsune Mask (helmet) | Kasumi | 4 |
+| Kappa Shell Cuirass (chestplate) | Mizuchi | 9 |
+| Tengu Hakama (leggings) | Hayate | 7 |
 | Oni-Iron Greaves (boots) | Akagane | 3 |
+
+The Regalia is a little stronger than forged Tamahagane in raw stats (23 armor vs 20, and more durability on every piece), on top of its set effects. Forged armor's edge is quality and infusions.
 
 - **2 pieces**: Speed I.
 - **All 4, "Night Parade of a Hundred Yokai"**: Resistance I, **+10% damage**, and the **Spirit Ward**: when a hit drops you below 30% health, foxfire bursts from you, hurling back and burning nearby enemies, and you heal 8 HP. Once a minute.

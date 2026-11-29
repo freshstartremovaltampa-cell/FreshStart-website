@@ -20,8 +20,8 @@ import { INFUSIONS, WEAPON_DEFS } from "./weapon_data.js";
 import { getData } from "./data.js";
 import { addJobXp, jobLevel } from "./jobs.js";
 import { countItem, give, hasAll, itemName, takeAll } from "./inventory.js";
-import { QUALITIES, armorLore, describeInfusion, weaponLore } from "./weapons.js";
-import { ARMOR_DEFS } from "./armor_data.js";
+import { QUALITIES, armorLore, describeArmorInfusion, describeInfusion, weaponLore } from "./weapons.js";
+import { ARMOR_DEFS, ARMOR_INFUSIONS } from "./armor_data.js";
 import { hudHoldUntil } from "./combat.js";
 import { show } from "./ui.js";
 import { notify } from "./quests.js";
@@ -104,16 +104,19 @@ export const ARMOR_ORDER = Object.entries(ARMOR_DEFS)
 const ARMOR_ICON = { helmet: "textures/items/iron_helmet", chestplate: "textures/items/iron_chestplate", leggings: "textures/items/iron_leggings", boots: "textures/items/iron_boots" };
 
 /** Recipe materials plus the chosen infusions, merged by item. */
-export function totalMaterials(mats, infusions) {
+export function totalMaterials(mats, infusions, table = INFUSIONS) {
   const total = new Map(mats.map((m) => [m.item, m.count]));
-  for (const id of infusions) total.set(id, (total.get(id) ?? 0) + INFUSIONS[id].cost);
+  for (const id of infusions) total.set(id, (total.get(id) ?? 0) + table[id].cost);
   return [...total].map(([item, count]) => ({ item, count }));
 }
 
 /** Infusions the player can afford on top of the recipe's own materials. */
-function affordableInfusions(player, mats) {
-  return Object.keys(INFUSIONS).filter((id) => !INFUSIONS[id].relicOnly && hasAll(player, totalMaterials(mats, [id])));
+function affordableInfusions(player, mats, table = INFUSIONS) {
+  return Object.keys(table).filter((id) => !table[id].relicOnly && hasAll(player, totalMaterials(mats, [id], table)));
 }
+
+/** Weapons and armor take different infusions (armor: guard, thorns, durability). */
+export const infusionTable = (def) => (def.kind === "armor" ? ARMOR_INFUSIONS : INFUSIONS);
 
 function materialList(player, mats) {
   return mats.map((m) => {
@@ -173,6 +176,8 @@ async function confirmForge(player, loc, dimension, id, def, level) {
         `§7${def.set} armor, ${def.type}: §f${def.protection} armor§7, ${def.durability} durability\n` +
         `§7Needs Smithing §e${def.forge.smithing}§7 (you're ${level})\n` +
         `§7Materials: ${materialList(player, mats)}\n` +
+        `§d${def.forge.slots} optional infusion slot${def.forge.slots > 1 ? "s" : ""}§7: monster drops add guard, thorns or durability. ` +
+        "§8You'll be asked after you start, if you carry any.\n" +
         "§8Quality matters: Crude pieces start worn; Fine and Masterwork pieces soften every blow you take."
       );
     if (ready) f.button("§aStart forging");
@@ -180,9 +185,12 @@ async function confirmForge(player, loc, dimension, id, def, level) {
     const r = await show(player, f);
     if (r.canceled) return;
     if (!ready || r.selection !== 0) return openForgeMenu(player, dimension.getBlock(loc));
-    if (!hasAll(player, mats) || sessions.has(player.id) || inUse(loc, player.id)) return;
-    takeAll(player, mats);
-    return start(player, loc, dimension, id, def, level, []);
+    const chosen = await pickInfusions(player, def);
+    if (chosen === undefined) return openForgeMenu(player, dimension.getBlock(loc));
+    const all = totalMaterials(mats, chosen, ARMOR_INFUSIONS);
+    if (!hasAll(player, all) || sessions.has(player.id) || inUse(loc, player.id)) return;
+    takeAll(player, all);
+    return start(player, loc, dimension, id, def, level, chosen);
   }
   const form = new ActionFormData()
     .title(`§l§6${def.name}`)
@@ -212,9 +220,11 @@ async function confirmForge(player, loc, dimension, id, def, level) {
  * infusion ids ([] for none), or undefined if the player backed out.
  */
 async function pickInfusions(player, def) {
-  const options = affordableInfusions(player, def.forge.materials);
+  const table = infusionTable(def);
+  const describe = def.kind === "armor" ? describeArmorInfusion : describeInfusion;
+  const options = affordableInfusions(player, def.forge.materials, table);
   if (options.length === 0 || !def.forge.slots) return [];
-  const labels = ["None", ...options.map((id) => `${INFUSIONS[id].name} (${INFUSIONS[id].cost}x ${itemName(id)}): ${describeInfusion(INFUSIONS[id])}`)];
+  const labels = ["None", ...options.map((id) => `${table[id].name} (${table[id].cost}x ${itemName(id)}): ${describe(table[id])}`)];
   const form = new ModalFormData().title("§l§dInfusions (optional)");
   for (let i = 0; i < def.forge.slots; i++) form.dropdown(`§7Slot ${i + 1}`, labels, { defaultValueIndex: 0 });
   form.submitButton("Forge");
@@ -225,7 +235,7 @@ async function pickInfusions(player, def) {
     const id = options[v - 1];
     if (id && !picked.includes(id)) picked.push(id);
   }
-  if (!hasAll(player, totalMaterials(def.forge.materials, picked))) {
+  if (!hasAll(player, totalMaterials(def.forge.materials, picked, table))) {
     player.sendMessage("§c[Ponce] You don't have enough materials for those infusions together.");
     return undefined;
   }
@@ -396,7 +406,7 @@ function finish(player, s) {
   item.setDynamicProperty("ponce:quality", key);
   if (s.infusions.length) item.setDynamicProperty("ponce:infusions", JSON.stringify(s.infusions));
   item.nameTag = `${q.name} ${s.def.name}${s.infusions.length ? " §d+" + s.infusions.length : ""}`;
-  item.setLore(s.def.kind === "armor" ? armorLore(s.def, key) : weaponLore(s.def, { quality: key, infusions: s.infusions }));
+  item.setLore(s.def.kind === "armor" ? armorLore(s.def, key, s.infusions) : weaponLore(s.def, { quality: key, infusions: s.infusions }));
   if (key === "crude") {
     const dur = item.getComponent("minecraft:durability");
     if (dur) dur.damage = Math.floor(dur.maxDurability * 0.25);

@@ -668,6 +668,46 @@ console.log("forms shown:", log.length);
     j.armor = { Feet: boots };
     assert(AR.forgedArmorGuard(j) === 0, "Crude armor gives no extra protection");
     j.armor = {};
+    // Armor infusions: guard, thorns, durability
+    const { ARMOR_INFUSIONS } = await import("../behavior_pack/scripts/armor_data.js");
+    assert(Object.values(ARMOR_DEFS).every((x) => x.forge.slots === { 1: 1, 2: 1, 3: 2, 4: 2, 5: 3 }[x.tier]) && Object.keys(ARMOR_INFUSIONS).length >= 20,
+      "armor takes infusions too: 1 slot (Copper, Ironheart), 2 (Silver, Stormsteel), 3 (Tamahagane)");
+    for (const m of ARMOR_DEFS["ponce:ironheart_helmet"].forge.materials) j.items[j.items.indexOf(undefined)] = new ItemStack(m.item, m.count);
+    j.items[j.items.indexOf(undefined)] = new ItemStack("ponce:golemite_core", 1);
+    const optIdx = Object.keys(ARMOR_INFUSIONS).filter((id) => id === "ponce:golemite_core").length ? 1 : 0;
+    globalThis.nextFormResponse = [{ canceled: false, selection: 1 }, { canceled: false, selection: F.ARMOR_ORDER.findIndex(([x]) => x === "ponce:ironheart_helmet") },
+      { canceled: false, selection: 0 }, { canceled: false, formValues: [optIdx] }];
+    fireBefore("playerInteractWithBlock", { block: forge, player: j, isFirstEvent: true, cancel: false });
+    system.tick(1); await flush();
+    assert(JSON.stringify(sessions.get(j.id)?.infusions) === '["ponce:golemite_core"]' && count("ponce:golemite_core") === 0, "a Golemite Core goes into a helmet as Stone Core");
+    forgeIt(j);
+    const helm = j.items.find((i) => i?.typeId === "ponce:ironheart_helmet");
+    assert(helm?.lore.some((l) => l.includes("Stone Core") && l.includes("guard")), "the infusion shows in the helmet's tooltip");
+    j.armor = { Head: helm };
+    assert(Math.abs(AR.forgedArmorGuard(j) - (0.04 + 0.03)) < 1e-9, "Masterwork (4%) plus Stone Core (3%) guard");
+    const spiky = new ItemStack("ponce:copper_chestplate"); spiky.setDynamicProperty("ponce:quality", "standard"); spiky.setDynamicProperty("ponce:infusions", JSON.stringify(["ponce:hydra_fang"]));
+    j.armor = { Chest: spiky };
+    const brute = dim.spawnEntity("ponce:tusk_boar", { ...j.location });
+    j.health.currentValue = 20;
+    j.applyDamage(10, { cause: "entityAttack", damagingEntity: brute });
+    assert(Math.abs(brute.damageTaken - 1.5) < 0.01, "thorns: Hydra Fangs reflect 15% of a blow back at the attacker");
+    brute.isValid = false;
+    const sturdy = new ItemStack("ponce:copper_boots"); sturdy.setDynamicProperty("ponce:quality", "standard"); sturdy.setDynamicProperty("ponce:infusions", JSON.stringify(["ponce:hydra_scale"]));
+    sturdy.dur.damage = 10; j.armor = { Feet: sturdy };
+    const realRandom = Math.random; Math.random = () => 0.1;
+    j.applyDamage(1, {});
+    Math.random = realRandom;
+    assert(sturdy.dur.damage === 9, "durability infusions undo some of a piece's wear");
+    j.armor = {};
+    // The Yokai Regalia beats Tamahagane in raw stats
+    const read = (id) => JSON.parse(fs.readFileSync(new URL(`../behavior_pack/items/${id}.json`, import.meta.url)))["minecraft:item"].components;
+    const regalia = ["kitsune_mask", "kappa_cuirass", "tengu_hakama", "oni_greaves"].map(read);
+    const tama = ["helmet", "chestplate", "leggings", "boots"].map((p2) => ARMOR_DEFS[`ponce:tamahagane_${p2}`]);
+    const sum = (xs, f) => xs.reduce((n, x) => n + f(x), 0);
+    assert(sum(regalia, (c) => c["minecraft:wearable"].protection) > sum(tama, (x) => x.protection) &&
+      regalia.every((c, i) => c["minecraft:wearable"].protection >= tama[i].protection && c["minecraft:durability"].max_durability > tama[i].durability),
+      `the Yokai Regalia out-armors Tamahagane piece by piece (${sum(regalia, (c) => c["minecraft:wearable"].protection)} vs ${sum(tama, (x) => x.protection)}) and lasts longer`);
+
     globalThis.nextFormResponse = [{ canceled: false, selection: 1 }, { canceled: false, selection: F.ARMOR_ORDER.findIndex(([x]) => x === "ponce:tamahagane_helmet") }, { canceled: false, selection: 0 }];
     fireBefore("playerInteractWithBlock", { block: forge, player: j, isFirstEvent: true, cancel: false });
     system.tick(1); await flush();
