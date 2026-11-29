@@ -482,6 +482,8 @@ Unlocked by beating the Frost Giant (the Frozen Cirque's gate now leads here). R
 
 The Regalia is a little stronger than forged Tamahagane in raw stats (23 armor vs 20, and more durability on every piece), on top of its set effects. Forged armor's edge is quality and infusions.
 
+**Infusing the Regalia**: unique armor can't be forged, so it's infused afterwards. At a Smithing Forge choose **Infuse unique armor** (Smithing 18), pick a Regalia piece from your inventory (take it off first), and fill its **2 infusion slots** from the armor infusions (guard, thorns, durability). Infusions it already has stay for free; only new ones cost their drops, and changing one replaces it. Infusions show in the piece's tooltip and stack with the set effects.
+
 - **2 pieces**: Speed I.
 - **All 4, "Night Parade of a Hundred Yokai"**: Resistance I, **+10% damage**, and the **Spirit Ward**: when a hit drops you below 30% health, foxfire bursts from you, hurling back and burning nearby enemies, and you heal 8 HP. Once a minute.
 - Repaired with Tamahagane Ingots.

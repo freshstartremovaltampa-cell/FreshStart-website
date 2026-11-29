@@ -137,8 +137,10 @@ export async function openForgeMenu(player, block) {
     .body(`§7Smithing level: §e${level}\n§7What will you forge?`)
     .button("§fWeapons", "textures/items/iron_sword")
     .button("§fArmor", "textures/items/iron_chestplate")
+    .button("§dInfuse unique armor", "textures/items/diamond_chestplate")
     .button("Close"));
-  if (pick.canceled || pick.selection > 1) return;
+  if (pick.canceled || pick.selection > 2) return;
+  if (pick.selection === 2) return infuseUnique(player, block, level);
   const armor = pick.selection === 1;
   const list = armor ? ARMOR_ORDER : ORDER;
 
@@ -160,7 +162,7 @@ export async function openForgeMenu(player, block) {
   form.button("Back");
 
   const res = await show(player, form);
-  if (res.canceled) return;
+  if (res.canceled || res.selection === undefined) return;
   if (res.selection >= list.length) return openForgeMenu(player, block);
   const [id, def] = list[res.selection];
   return confirmForge(player, loc, block.dimension, id, def, level);
@@ -240,6 +242,78 @@ async function pickInfusions(player, def) {
     return undefined;
   }
   return picked;
+}
+
+// ---------- Infusing unique armor ----------
+// The Yokai Regalia can't be forged, so it's infused after the fact: pick a piece from your inventory,
+// then fill its slots from the armor infusions. Infusions it already has stay for free; new ones cost
+// their materials. Changing one replaces it.
+
+export const UNIQUE_ARMOR = ["ponce:kitsune_mask", "ponce:kappa_cuirass", "ponce:tengu_hakama", "ponce:oni_greaves"];
+export const UNIQUE_SLOTS = 2;
+export const UNIQUE_SMITHING = 18;
+
+export function itemInfusions(item) {
+  try { return JSON.parse(item?.getDynamicProperty?.("ponce:infusions") ?? "[]"); } catch { return []; }
+}
+
+/** Tooltip for an infused unique armor piece. */
+export function uniqueLore(infusions) {
+  const lines = ["§dYokai Regalia §8- unique armor", `§7Infusion slots: §f${infusions.length}/${UNIQUE_SLOTS}`];
+  for (const id of infusions) { const inf = ARMOR_INFUSIONS[id]; if (inf) lines.push(`§d+ ${inf.name}: §7${describeArmorInfusion(inf)}`); }
+  return lines;
+}
+
+async function infuseUnique(player, block, level) {
+  if (level < UNIQUE_SMITHING) {
+    player.sendMessage(`§7[Ponce] Infusing unique armor needs Smithing §e${UNIQUE_SMITHING}§7 (you're ${level}).`);
+    return openForgeMenu(player, block);
+  }
+  const inv = player.getComponent("minecraft:inventory")?.container;
+  const pieces = [];
+  for (let i = 0; i < (inv?.size ?? 0); i++) { const it = inv.getItem(i); if (it && UNIQUE_ARMOR.includes(it.typeId)) pieces.push(i); }
+  if (!pieces.length) {
+    player.sendMessage("§7[Ponce] Bring a piece of the §dYokai Regalia§7 in your inventory (take it off first) to infuse it.");
+    return openForgeMenu(player, block);
+  }
+  const chooser = new ActionFormData().title("§l§dInfuse unique armor").body("§7Pick the piece to infuse. Infusions it already has stay for free; new ones cost their materials.");
+  for (const i of pieces) {
+    const it = inv.getItem(i);
+    const now = itemInfusions(it).map((id) => ARMOR_INFUSIONS[id]?.name).filter(Boolean);
+    chooser.button(`§f${itemName(it.typeId)}\n§8${now.length ? now.join(", ") : "no infusions"}`);
+  }
+  chooser.button("Back");
+  const c = await show(player, chooser);
+  if (c.canceled) return;
+  if (c.selection >= pieces.length) return openForgeMenu(player, block);
+  const slot = pieces[c.selection];
+  const item = inv.getItem(slot);
+  const current = itemInfusions(item);
+  const ids = Object.keys(ARMOR_INFUSIONS);
+  const labels = ["None", ...ids.map((id) => `${ARMOR_INFUSIONS[id].name} (${ARMOR_INFUSIONS[id].cost}x ${itemName(id)}, have ${countItem(player, id)}): ${describeArmorInfusion(ARMOR_INFUSIONS[id])}`)];
+  const form = new ModalFormData().title(`§l§d${itemName(item.typeId)}`);
+  for (let k = 0; k < UNIQUE_SLOTS; k++) form.dropdown(`§7Slot ${k + 1}`, labels, { defaultValueIndex: current[k] ? ids.indexOf(current[k]) + 1 : 0 });
+  form.submitButton("Infuse");
+  const res = await show(player, form);
+  if (res.canceled) return;
+  const picked = [];
+  for (const v of res.formValues.filter((x) => typeof x === "number")) { const id = ids[v - 1]; if (id && !picked.includes(id)) picked.push(id); }
+  const cost = totalMaterials([], picked.filter((id) => !current.includes(id)), ARMOR_INFUSIONS);
+  if (!hasAll(player, cost)) {
+    player.sendMessage("§c[Ponce] You don't have the materials for those infusions.");
+    return;
+  }
+  takeAll(player, cost);
+  const fresh = inv.getItem(slot);
+  if (!fresh || fresh.typeId !== item.typeId) return;
+  fresh.setDynamicProperty("ponce:infusions", JSON.stringify(picked));
+  fresh.setLore(uniqueLore(picked));
+  inv.setItem(slot, fresh);
+  const dim = block.dimension, top = { x: block.location.x + 0.5, y: block.location.y + 1.1, z: block.location.z + 0.5 };
+  try { dim.spawnParticle("minecraft:totem_particle", top); } catch { /* ignore */ }
+  dim.playSound("block.enchanting_table.use", top, { volume: 1, pitch: 0.8 });
+  player.sendMessage(`§d[Forge] §f${itemName(fresh.typeId)}§7: ${picked.length ? picked.map((id) => ARMOR_INFUSIONS[id].name).join(", ") : "infusions removed"}.`);
+  if (cost.length) addJobXp(player, "smithing", 40 * cost.length);
 }
 
 // ---------- Minigame ----------

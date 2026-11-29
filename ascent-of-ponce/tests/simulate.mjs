@@ -708,6 +708,39 @@ console.log("forms shown:", log.length);
       regalia.every((c, i) => c["minecraft:wearable"].protection >= tama[i].protection && c["minecraft:durability"].max_durability > tama[i].durability),
       `the Yokai Regalia out-armors Tamahagane piece by piece (${sum(regalia, (c) => c["minecraft:wearable"].protection)} vs ${sum(tama, (x) => x.protection)}) and lasts longer`);
 
+    // Infusing unique armor (the Yokai Regalia can't be forged, so it's infused after the fact)
+    const ids = Object.keys(ARMOR_INFUSIONS);
+    const mask = new ItemStack("ponce:kitsune_mask");
+    j.items[j.items.indexOf(undefined)] = mask;
+    j.items[j.items.indexOf(undefined)] = new ItemStack("ponce:frozen_heart", 1);
+    j.items[j.items.indexOf(undefined)] = new ItemStack("ponce:hydra_fang", 1);
+    const infuse = async (values) => {
+      globalThis.nextFormResponse = [{ canceled: false, selection: 2 }, { canceled: false, selection: 0 }, { canceled: false, formValues: values }];
+      fireBefore("playerInteractWithBlock", { block: forge, player: j, isFirstEvent: true, cancel: false });
+      system.tick(1); await flush(); await flush();
+    };
+    const savedLevel = d.jobs.smithing.level;
+    d.jobs.smithing.level = 10;
+    globalThis.nextFormResponse = [{ canceled: false, selection: 2 }, { canceled: true }];
+    fireBefore("playerInteractWithBlock", { block: forge, player: j, isFirstEvent: true, cancel: false });
+    system.tick(1); await flush(); await flush();
+    assert(F.itemInfusions(mask).length === 0 && j.msgs.some((m) => m.includes("Smithing §e18")), "infusing unique armor needs Smithing 18");
+    d.jobs.smithing.level = savedLevel;
+    await infuse([ids.indexOf("ponce:frozen_heart") + 1, ids.indexOf("ponce:hydra_fang") + 1]);
+    const infused = j.items.find((i) => i?.typeId === "ponce:kitsune_mask");
+    assert(JSON.stringify(F.itemInfusions(infused)) === '["ponce:frozen_heart","ponce:hydra_fang"]' && count("ponce:frozen_heart") === 0 && count("ponce:hydra_fang") === 0,
+      "the forge infuses a Kitsune Mask with a Frozen Heart and Hydra Fangs (2 slots), using up the drops");
+    assert(infused.lore.some((l) => l.includes("Yokai Regalia")) && infused.lore.some((l) => l.includes("Frozen Heart")), "its tooltip lists the infusions");
+    j.armor = { Head: infused };
+    assert(Math.abs(AR.forgedArmorGuard(j) - 0.04) < 1e-9 && Math.abs(AR.forgedArmorThorns(j) - 0.15) < 1e-9, "a worn infused Regalia piece gets the guard and thorns");
+    j.armor = {};
+    j.items[j.items.indexOf(undefined)] = new ItemStack("ponce:golemite_core", 1);
+    await infuse([ids.indexOf("ponce:frozen_heart") + 1, ids.indexOf("ponce:golemite_core") + 1]);
+    assert(JSON.stringify(F.itemInfusions(j.items.find((i) => i?.typeId === "ponce:kitsune_mask"))) === '["ponce:frozen_heart","ponce:golemite_core"]' && count("ponce:golemite_core") === 0,
+      "re-infusing keeps the Frozen Heart for free and swaps the Hydra Fangs for a Stone Core");
+    await infuse([ids.indexOf("ponce:oni_horn") + 1, 0]);
+    assert(F.itemInfusions(j.items.find((i) => i?.typeId === "ponce:kitsune_mask")).length === 2 && j.msgs.some((m) => m.includes("don't have the materials")), "without the drops, nothing changes");
+
     globalThis.nextFormResponse = [{ canceled: false, selection: 1 }, { canceled: false, selection: F.ARMOR_ORDER.findIndex(([x]) => x === "ponce:tamahagane_helmet") }, { canceled: false, selection: 0 }];
     fireBefore("playerInteractWithBlock", { block: forge, player: j, isFirstEvent: true, cancel: false });
     system.tick(1); await flush();

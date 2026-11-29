@@ -71,7 +71,7 @@ function forgedPieces(player) {
   for (const slot of SLOTS) {
     let item;
     try { item = eq.getEquipment(slot); } catch { continue; }
-    if (!item || !item.typeId.startsWith("ponce:") || REGALIA.includes(item.typeId)) continue;
+    if (!item || !item.typeId.startsWith("ponce:")) continue; // forged armor and the (infused) Regalia
     let infusions = [];
     try { infusions = JSON.parse(item.getDynamicProperty?.("ponce:infusions") ?? "[]"); } catch { /* none */ }
     out.push({ slot, item, quality: item.getDynamicProperty?.("ponce:quality"), infusions: infusions.map((id) => ARMOR_INFUSIONS[id]).filter(Boolean) });
