@@ -17,7 +17,7 @@ import { buffActive } from "./cooking.js";
 import { needsStarter, offerStarter } from "./starter.js";
 import { activeQuests, completedCount, isComplete, MAX_ACTIVE, objectiveProgress, openQuest } from "./quests.js";
 import { DIFFICULTY, NPCS } from "./quests_data.js";
-import { FLOORS, mapText, travelToFloor, travelToWorldSpawn, unlockedFloors } from "./floors.js";
+import { FLOORS, homeOf, mapText, travelHome, travelToFloor, travelToWorldSpawn, unlockedFloors } from "./floors.js";
 import { equippedSkill } from "./abilities.js";
 import { INFUSIONS, WEAPON_DEFS } from "./weapon_data.js";
 import { ARMOR_DEFS, ARMOR_INFUSIONS } from "./armor_data.js";
@@ -191,6 +191,8 @@ async function openTravel(player) {
   }
   form.button("§fWorld spawn\n§7Travel to the world below", "textures/items/map_empty");
   form.button("§fGet a locator map\n§7Draws the land as you explore", "textures/items/map_locator");
+  const home = homeOf(player);
+  if (home) form.button(`§aGo home\n§7${home.name}, Hearthvale`, "textures/items/bed_red");
   form.button("Back");
   const res = await show(player, form);
   if (res.canceled) return;
@@ -203,6 +205,7 @@ async function openTravel(player) {
     player.sendMessage("§a[Ponce] Use the map to start drawing it. The arrow shows where you are.");
     return;
   }
+  if (home && i === floors.length + 2) { travelHome(player); return; }
   return openMainMenu(player);
 }
 

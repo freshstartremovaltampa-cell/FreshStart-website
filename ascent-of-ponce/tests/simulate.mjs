@@ -2268,7 +2268,8 @@ console.log("forms shown:", log.length);
   t.location = { x: C.x + 0.5, y: STORIES[9].y + 1, z: C.z + 4.5 };
   fire("entityDie", { deadEntity: oni, damageSource: { cause: "entityAttack", damagingEntity: t } }); oni.isValid = false;
   assert(td.highestFloor === 6 && td.col >= col1 + 700 && has("ponce:oni_greaves") && td.yokai.oni === 1, "the Oni's defeat clears Floor 5 and gives the Oni-Iron Greaves, the last piece");
-  assert(floors.useStairGate(t, 5) === "open" && t.msgs.some((m) => m.includes("Floor 6 is still being built")), "the throne room's gate opens (Floor 6 comes next)");
+  const gateRes = floors.useStairGate(t, 5);
+  assert(gateRes === "travel" && Math.abs((t.teleportedTo ?? t.location).z - -20000) < 40 && td.highestFloor === 7, "the throne room's gate leads up to Floor 6, Hearthvale, whose own gate opens on arrival");
 
   // ---- The Yokai Regalia ----
   t.armor = {};
@@ -2369,4 +2370,99 @@ console.log("forms shown:", log.length);
   assert(Q.questStatus(s, QUESTS_BY_ID.storm_forged) === "available", "it opens on Floor 3");
   s.location = { x: g3.FLOOR.center.x + 0.5, y: g3.surfaceY(g3.FLOOR.center.x, g3.FLOOR.center.z) + 1, z: g3.FLOOR.center.z + 0.5 };
   assert(/Stormsteel Quarry.*blocks south-east/.test(floors.mapText(s)), "the map points to the Stormsteel Quarry");
+}
+
+// ---------- Floor 6: Hearthvale, the intermission floor ----------
+{
+  const floors = await import("../behavior_pack/scripts/floors.js");
+  const g6 = await import("../behavior_pack/scripts/floor6_gen.js");
+  const Q = await import("../behavior_pack/scripts/quests.js");
+  const { QUESTS, QUESTS_BY_ID, NPCS } = await import("../behavior_pack/scripts/quests_data.js");
+  const { COAL_CHANCE } = await import("../behavior_pack/scripts/mining.js");
+
+  // Coal from ore
+  const m = makePlayer("Coalminer"); world.players.push(m);
+  Object.assign(m, { dimension: dim, location: { x: 3000.5, y: 11, z: 0.5 }, getGameMode: () => "Survival" });
+  fire("playerSpawn", { player: m, initialSpawn: true });
+  getDataFor(m).starter = "ponce:wayfarers_sword";
+  const realRandom = Math.random;
+  const mineOnce = (r, x) => {
+    const node = dim.setBlock({ x, y: 10, z: 0 }, "ponce:ember_copper_node");
+    const before = dim.drops.length;
+    Math.random = () => r;
+    try { fire("playerBreakBlock", { block: node, brokenBlockPermutation: { type: { id: "ponce:ember_copper_node" } }, player: m, dimension: dim }); }
+    finally { Math.random = realRandom; }
+    return dim.drops.slice(before).map((d) => d.stack.typeId);
+  };
+  assert(COAL_CHANCE === 0.25, "every ore node mined has a 25% chance to turn up coal");
+  assert(mineOnce(0.2, 3000).includes("minecraft:coal"), "a lucky swing drops a lump of coal alongside the ore");
+  const unlucky = mineOnce(0.9, 3002);
+  assert(!unlucky.includes("minecraft:coal") && unlucky.includes("ponce:raw_ember_copper"), "otherwise just the ore");
+
+  // The floor itself
+  const f6 = floors.floorById(6);
+  assert(f6?.gen === g6 && g6.FLOOR.intermission && g6.FLOOR.peaceful && g6.FLOOR.radius > 300, "Floor 6 is Hearthvale: a larger, peaceful intermission floor");
+  const opsNear = (x, z, r) => {
+    const out = [];
+    for (let cx = (x - r) >> 4; cx <= (x + r) >> 4; cx++) for (let cz = (z - r) >> 4; cz <= (z + r) >> 4; cz++)
+      out.push(...g6.chunkOps(cx, cz).filter((o) => Math.abs(o[2] - x) <= r && Math.abs((o[0] === "f" ? o[5] : o[4]) - z) <= r));
+    return out;
+  };
+  assert(g6.HOMES.length === 12, "12 cottages to choose from");
+  const furnished = g6.HOMES.every((h) => {
+    const keys = opsNear(Math.floor(h.inside.x), Math.floor(h.inside.z), 4).map((o) => o[1]);
+    return keys.some((k) => k.startsWith("bed_head")) && keys.some((k) => k.startsWith("bed_foot")) && keys.filter((k) => k === "chest").length >= 2 &&
+      ["crafting_table", "furnace", "barrel", "lantern"].every((k) => keys.includes(k));
+  });
+  assert(furnished, "every cottage has a bed, two chests, a crafting table, a furnace, a barrel and a lantern");
+  const C = g6.FLOOR.center;
+  const town = opsNear(C.x, C.z, 44).map((o) => o[1]);
+  assert(town.filter((k) => k === "forge").length === 4 && town.includes("anvil") && town.includes("infusion_table"), "the Great Forge has four forges, anvils and an Infusion Table");
+  assert(town.filter((k) => k === "pot").length === 4, "the Hearth & Kettle has four cooking pots");
+  const mine = opsNear(g6.MINE_INFO.x, g6.MINE_INFO.z, g6.MINE_INFO.r + 1).map((o) => o[1]);
+  const ores = ["ember_copper_node", "ironheart_node", "glimmer_silver_node", "stormsteel_node", "tamahagane_node"];
+  assert(ores.every((o) => mine.filter((k) => k === o).length >= 15), `the Deep Mine holds every ore (${ores.map((o) => mine.filter((k) => k === o).length).join("/")})`);
+  let crops = 0, farmland = 0;
+  for (let cx = (C.x - 200) >> 4; cx <= (C.x + 200) >> 4; cx += 3) for (let cz = (C.z + 100) >> 4; cz <= (C.z + 260) >> 4; cz += 3)
+    for (const o of g6.chunkOps(cx, cz)) { if (/^(wheat|carrots|potatoes|beetroot)_\d$/.test(o[1])) crops++; if (o[1] === "farmland") farmland++; }
+  assert(crops > 300 && crops === farmland, `walled fields of crops, each on farmland (${crops} in a sample)`);
+  assert(floors.blockFor("bed_head_n")?.states?.head_piece_bit === true && floors.blockFor("wheat_7")?.states?.growth === 7, "beds and crops are placed with their block states");
+  assert(Object.keys(g6.NPC_SPOTS).every((id) => NPCS[id]), "every Hearthvale NPC has dialogue");
+
+  // Arriving opens the gate; no creatures
+  const h = makePlayer("Homesteader"); world.players.push(h);
+  Object.assign(h, { dimension: dim, location: { x: 0, y: 64, z: 0 }, getGameMode: () => "Survival", isFlying: false });
+  fire("playerSpawn", { player: h, initialSpawn: true });
+  const hd = getDataFor(h); hd.starter = "ponce:wayfarers_sword"; hd.highestFloor = 6;
+  floors.travelToFloor(h, 6);
+  assert(hd.highestFloor === 7, "arriving at Hearthvale opens its Stair Gate (no guardian)");
+  h.location = { ...g6.ARRIVAL };
+  const mobs0 = dim.entities.filter((e) => e.isValid && !e.typeId.startsWith("ponce:npc") && Math.hypot(e.location.x - C.x, e.location.z - C.z) < 400).length;
+  system.tick(200);
+  const mobs1 = dim.entities.filter((e) => e.isValid && !e.typeId.startsWith("ponce:npc") && Math.hypot(e.location.x - C.x, e.location.z - C.z) < 400).length;
+  assert(mobs1 === mobs0, "no creatures spawn on Hearthvale");
+  assert(/Steward/.test(floors.mapText(h)), "the map tells you where to get a home");
+
+  // Homes
+  const h2 = makePlayer("Neighbour"); world.players.push(h2);
+  assert(floors.claimHome(h, 3) && floors.homeOf(h)?.id === 3 && h.spawnPoint, "claiming a cottage makes it your home and respawn point");
+  assert(!floors.claimHome(h2, 3), "someone else's cottage can't be claimed");
+  assert(floors.claimHome(h, 5) && floors.claimHome(h2, 3), "moving to another cottage frees the old one");
+  assert(floors.travelHome(h) && Math.hypot(h.teleportedTo.x - g6.HOMES[4].inside.x, h.teleportedTo.z - g6.HOMES[4].inside.z) < 1, "Go home takes you to your cottage");
+  assert(/Your home/.test(floors.mapText(h)), "the map points to your home");
+
+  // Quests: mining and forging only
+  const f6Quests = QUESTS.filter((q) => q.requires?.floor === 6);
+  assert(f6Quests.length >= 12 && f6Quests.every((q) => q.objectives.every((o) => ["mine", "forge", "collect", "job"].includes(o.type))), `${f6Quests.length} Hearthvale quests, all mining and forging`);
+  hd.quests.done.warm_the_anvil = 1; hd.quests.done.iron_wall = 1;
+  Q.accept(h, QUESTS_BY_ID.silver_mail);
+  Q.notify(h, "forge", { quality: "fine", kind: "weapon", metal: "ponce:glimmer_silver_ingot" });
+  Q.notify(h, "forge", { quality: "standard", kind: "armor", metal: "ponce:glimmer_silver_ingot" });
+  Q.notify(h, "forge", { quality: "fine", kind: "armor", metal: "ponce:ironheart_ingot" });
+  assert((hd.quests.active.silver_mail.p?.[0] ?? 0) === 0, "forge quests only count the right kind, metal and quality");
+  Q.notify(h, "forge", { quality: "masterwork", kind: "armor", metal: "ponce:glimmer_silver_ingot" });
+  assert(hd.quests.active.silver_mail.p[0] === 1, "a Masterwork silver armor piece counts toward Silver Mail");
+  Q.accept(h, QUESTS_BY_ID.forge_orders);
+  Q.notify(h, "forge", "standard");
+  assert(hd.quests.active.forge_orders.p[0] === 1, "older forge events (just a quality) still count");
 }

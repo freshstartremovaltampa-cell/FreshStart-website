@@ -496,7 +496,7 @@ function finish(player, s) {
   }
   give(player, item);
   addJobXp(player, "smithing", s.def.forge.xp * q.xp);
-  notify(player, "forge", key);
+  notify(player, "forge", { quality: key, kind: s.def.kind === "armor" ? "armor" : "weapon", metal: s.def.forge.materials[0]?.item });
   player.onScreenDisplay.setTitle("§6Forged!", { subtitle: `${q.name} §f${s.def.name}`, fadeInDuration: 5, stayDuration: 50, fadeOutDuration: 10 });
   player.playSound(key === "masterwork" ? "random.totem" : "random.anvil_land", { pitch: key === "crude" ? 0.7 : 1.2 });
 }

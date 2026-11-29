@@ -9,9 +9,10 @@ import * as F2 from "./floor2_gen.js";
 import * as F3 from "./floor3_gen.js";
 import * as F4 from "./floor4_gen.js";
 import * as F5 from "./floor5_gen.js";
+import * as F6 from "./floor6_gen.js";
 import { directionText } from "./floor1_gen.js";
 import { NPCS } from "./quests_data.js";
-import { getData } from "./data.js";
+import { getData, markDirty } from "./data.js";
 
 const DIM = "overworld";
 const BUILD_RADIUS = 4; // chunks around each nearby player
@@ -60,6 +61,10 @@ export const FLOORS = [
       // Inside the palace: only on the maze stories (never the entrance hall or the yokai halls)
       inside: [["ponce:kasa_obake", 35], ["ponce:chochin_obake", 30], ["ponce:kamaitachi", 35]],
     },
+  },
+  {
+    gen: F6, fog: undefined, // Hearthvale: an intermission floor and home base, no creatures at all
+    spawn: { day: [], night: [] },
   },
 ];
 export const floorById = (id) => FLOORS[id - 1];
@@ -122,7 +127,19 @@ const BLOCKS = {
   cherry_log: ["minecraft:cherry_log", "minecraft:oak_log"], cherry_leaves: ["minecraft:cherry_leaves", "minecraft:oak_leaves"],
   pink_petals: ["minecraft:pink_petals", "minecraft:poppy", "minecraft:red_flower"],
   tamahagane_node: ["ponce:tamahagane_node"], infusion_table: ["ponce:infusion_table"],
+  // Floor 6: the kingdom, its farms and its homes ({ id, states } entries carry block states)
+  oak_fence: ["minecraft:oak_fence", "minecraft:fence"], red_carpet: ["minecraft:red_carpet", "minecraft:carpet"],
+  crafting_table: ["minecraft:crafting_table"], rail: ["minecraft:rail"],
+  oak_pressure_plate: ["minecraft:oak_pressure_plate", "minecraft:wooden_pressure_plate"],
+  farmland: [{ id: "minecraft:farmland", states: { moisturized_amount: 7 } }, "minecraft:farmland"],
+  ladder_east: [{ id: "minecraft:ladder", states: { facing_direction: 5 } }, "minecraft:ladder"],
 };
+for (const [d, dir] of [["s", 0], ["w", 1], ["n", 2], ["e", 3]]) {
+  BLOCKS[`bed_head_${d}`] = [{ id: "minecraft:bed", states: { direction: dir, head_piece_bit: true } }];
+  BLOCKS[`bed_foot_${d}`] = [{ id: "minecraft:bed", states: { direction: dir, head_piece_bit: false } }];
+}
+for (const [crop, id] of [["wheat", "minecraft:wheat"], ["carrots", "minecraft:carrots"], ["potatoes", "minecraft:potatoes"], ["beetroot", "minecraft:beetroot"]])
+  for (let g = 0; g <= 7; g++) BLOCKS[`${crop}_${g}`] = [{ id, states: { growth: g } }, id];
 const LEAVES = new Set(["oak_leaves", "birch_leaves", "spruce_leaves", "mangrove_leaves", "cherry_leaves"]);
 const resolved = new Map();
 
@@ -130,10 +147,12 @@ const resolved = new Map();
 export function blockFor(key) {
   if (resolved.has(key)) return resolved.get(key);
   let perm;
-  for (const id of BLOCKS[key] ?? []) {
+  for (const entry of BLOCKS[key] ?? []) {
     try {
+      const id = typeof entry === "string" ? entry : entry.id;
       if (!BlockTypes.get(id)) continue;
-      if (LEAVES.has(key)) {
+      if (typeof entry !== "string") perm = BlockPermutation.resolve(id, entry.states);
+      else if (LEAVES.has(key)) {
         try { perm = BlockPermutation.resolve(id, { persistent_bit: true }); } catch { perm = BlockPermutation.resolve(id); }
       } else perm = BlockPermutation.resolve(id);
       break;
@@ -290,9 +309,60 @@ export function travelToFloor(player, id) {
   player.addEffect("resistance", 200, { amplifier: 4, showParticles: false });
   player.teleport({ x: a.x, y: a.y + 1, z: a.z }, { dimension: dim, facingLocation: { x: f.gen.FLOOR.center.x + 0.5, y: a.y + 2, z: f.gen.FLOOR.center.z + 0.5 } });
   try { player.setSpawnPoint({ ...a, dimension: dim }); } catch { /* older API */ }
+  openIntermission(player, id);
   player.onScreenDisplay.setTitle(`§6${f.gen.FLOOR.name}`, {
     subtitle: `§fFloor ${id}${f.gen.FLOOR.title ? `: ${f.gen.FLOOR.title}` : ""}`, fadeInDuration: 10, stayDuration: 60, fadeOutDuration: 20,
   });
+}
+
+/** An intermission floor has no guardian: reaching it opens its Stair Gate onward. */
+export function openIntermission(player, id) {
+  if (!floorById(id)?.gen.FLOOR.intermission) return false;
+  const d = getData(player);
+  if ((d.highestFloor ?? 1) > id) return false;
+  d.highestFloor = id + 1;
+  markDirty(player);
+  player.sendMessage(`§a[Ponce] ${floorById(id).gen.FLOOR.name} is a place of rest: no guardian guards its Stair Gate. §7The way up is open whenever you're ready.`);
+  return true;
+}
+
+// ---------- Homes (Floor 6's cottages) ----------
+
+const HOMES_KEY = "ponce:homes";
+/** Who owns each cottage: { [homeId]: { id, name } }. */
+export function homeOwners() {
+  try { return JSON.parse(world.getDynamicProperty(HOMES_KEY) ?? "{}"); } catch { return {}; }
+}
+export const homeList = () => F6.HOMES;
+export const homeOf = (player) => F6.HOMES.find((h) => h.id === getData(player).home);
+
+/** Claim a cottage as this player's home (giving up any other). Returns false if someone else owns it. */
+export function claimHome(player, homeId) {
+  const owners = homeOwners();
+  const owner = owners[homeId];
+  if (owner && owner.id !== player.id) return false;
+  for (const [k, v] of Object.entries(owners)) if (v.id === player.id) delete owners[k];
+  owners[homeId] = { id: player.id, name: player.name };
+  world.setDynamicProperty(HOMES_KEY, JSON.stringify(owners));
+  const d = getData(player);
+  d.home = homeId;
+  markDirty(player);
+  const h = F6.HOMES.find((x) => x.id === homeId);
+  try { player.setSpawnPoint({ ...h.inside, dimension: world.getDimension(DIM) }); } catch { /* older API */ }
+  return true;
+}
+
+/** Go to your claimed home (Hearthvale's cottages). */
+export function travelHome(player) {
+  const h = homeOf(player);
+  if (!h) return false;
+  const dim = world.getDimension(DIM);
+  player.addEffect("slow_falling", 200, { amplifier: 0, showParticles: false });
+  player.addEffect("resistance", 200, { amplifier: 4, showParticles: false });
+  player.teleport({ x: h.inside.x, y: h.inside.y + 0.5, z: h.inside.z }, { dimension: dim, facingLocation: h.door });
+  try { player.setSpawnPoint({ ...h.inside, dimension: dim }); } catch { /* older API */ }
+  player.onScreenDisplay.setTitle("§6Home", { subtitle: `§f${h.name}, Hearthvale`, fadeInDuration: 10, stayDuration: 40, fadeOutDuration: 20 });
+  return true;
 }
 
 export const travelToFloor1 = (player) => travelToFloor(player, 1);
@@ -382,6 +452,7 @@ function rescueFallers() {
 export function useStairGate(player, id) {
   const f = floorById(id);
   const d = getData(player);
+  openIntermission(player, id);
   if ((d.highestFloor ?? 1) <= id) {
     player.sendMessage(`§7[Ponce] The Stair Gate is sealed. §fDefeat the guardian of Floor ${id} to open the way up.`);
     player.playSound("note.bass", { pitch: 0.5 });
@@ -427,6 +498,16 @@ export function mapText(player) {
   if (!f) return "§fYou are in the world below the tower.\n§7Use Travel to reach the floors you've unlocked.";
   const F = f.gen.FLOOR;
   const open = (getData(player).highestFloor ?? 1) > F.id;
+  if (F.intermission) {
+    const h = homeOf(player);
+    return [
+      `§fYou are on §6Floor ${F.id}, ${F.title}§f. §aA place of rest: no creatures, no guardian.`,
+      `§6${F.name}§7 (town): ${f.gen.inTown(p.x, p.z) ? "you're in town" : directionText(p, F.center)}`,
+      h ? `§aYour home§7 (${h.name}): ${directionText(p, h.door)}` : "§7No home yet: §fsee the Steward in the hall north of the fountain.",
+      `§dStair Gate§7: in the Old Keep's courtyard, ${directionText(p, f.gen.GATE)}, ${open ? "§aopen to you" : "§copen once you arrive"}`,
+      ...(f.gen.LANDMARKS ?? []).filter((l) => !l.name.includes("Keep")).map((l) => `§b${l.name}§7: ${directionText(p, l)}`),
+    ].join("\n");
+  }
   return [
     `§fYou are on §6Floor ${F.id}${F.title ? `, ${F.title}` : ""}§f.`,
     `§6${F.name}§7 (town): ${f.gen.inTown(p.x, p.z) ? "you're in town" : directionText(p, F.center)}`,
@@ -452,6 +533,7 @@ function spawnTick() {
     const f = floorAt(p.location);
     if (!f || IGNORED_MODES.includes(p.getGameMode?.())) continue;
     const g = f.gen, F = g.FLOOR;
+    if (F.peaceful || !f.spawn.day.length) continue;
     const near = dim.getEntities({ location: p.location, maxDistance: SPAWN.range, families: ["ponce_mob"] })
       .filter((e) => !e.matches({ families: ["ponce_boss"] })).length;
     if (near >= SPAWN.cap) continue;

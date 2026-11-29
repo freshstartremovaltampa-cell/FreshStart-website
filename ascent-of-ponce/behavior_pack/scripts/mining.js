@@ -9,6 +9,9 @@ import { getData } from "./data.js";
 import { addJobXp, jobLevel } from "./jobs.js";
 import { notify } from "./quests.js";
 
+/** Chance that mining an ore node also turns up a lump of coal, to fuel furnaces for smelting. */
+export const COAL_CHANCE = 0.25;
+
 const DEPLETED = "ponce:depleted_node";
 const SAVE_KEY = "ponce:depleted_nodes";
 const TIER_RANK = { wooden: 0, golden: 0, stone: 1, iron: 2, diamond: 3, netherite: 4 };
@@ -96,6 +99,7 @@ export function registerMining() {
     const amount = Math.random() < doubleChance ? 2 : 1;
     dimension.spawnItem(new ItemStack(ore.drop, amount), { x: x + 0.5, y: y + 0.5, z: z + 0.5 });
     if (amount > 1) player.sendMessage(`§a[Ponce] Rich vein! Double ${ore.name}.`);
+    if (Math.random() < COAL_CHANCE) dimension.spawnItem(new ItemStack("minecraft:coal", 1), { x: x + 0.5, y: y + 0.5, z: z + 0.5 }); // fuel for the furnace
     addJobXp(player, "mining", ore.xp);
     notify(player, "mine", type);
   });

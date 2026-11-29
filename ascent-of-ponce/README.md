@@ -110,6 +110,7 @@ Models, textures, loot and spawn rules come from `tools/gen_mobs.py`. Edit it an
 - A mined node turns into a **Depleted Node**, which can't be mined, then regrows. Timers use world time and are saved, so they survive restarts. Creative mode breaks nodes normally, for building.
 - Mining above a node's level gives up to a 30% chance of double ore.
 - Raw ore smelts into ingots in a furnace or blast furnace.
+- **Coal**: every node you mine has a **25% chance** to turn up a lump of coal as well, so mining fuels its own smelting.
 
 ### Smithing: forging minigame
 - Craft a **Smithing Forge** from 3 Ember Copper Ingots, 5 Bricks blocks and 1 Iron Block.
@@ -496,9 +497,31 @@ The Regalia is a little stronger than forged Tamahagane in raw stats (23 armor v
 - **New infusions**: Washi Wrap, Lantern Ember, Sickle Claw, Tanuki Leaf, and the yokai's own Foxfire Tail, Kappa Scale, Tengu Feather and Oni Horn (the strongest yet).
 - **Quests** (Sayo): eight, including one per yokai and the Elite "The Oni's Throne" (a Masterwork **Tier IV** with Oni Horn, Foxfire Tail and Tengu Feather), plus a repeatable Palace Patrol.
 
+## Floor 6: Hearthvale, the Heartland Kingdom (intermission floor)
+A place of rest between the climbs, and a home base. The island is bigger than any floor so far (radius 320), and **nothing hostile lives here**: there's no guardian, and **the Stair Gate onward opens the moment you arrive**.
+
+- **The town**: a walled market town around a fountain plaza, with four gates and a ring street.
+  - **The Steward's Hall** (north of the fountain): Aldous lets you **choose your home**.
+  - **The Great Forge** (east): four Smithing Forges with anvils, a quench trough, a row of furnaces and an Infusion Table. Torvald the Forgemaster and Old Bram work here.
+  - **The Hearth & Kettle** (west): a restaurant with four Cooking Pots on campfires, tables and barrels. Pip cooks here.
+  - **The market** (south): Wren's stalls.
+- **Twelve cottages** around the ring street, each with a bed, two chests, a crafting table, a furnace, a barrel, a lantern and a rug. Claim one from the Steward:
+  - it becomes your respawn point, and a **Go home** button appears in Map & Travel on every floor
+  - each cottage has one owner; picking another frees your old one
+- **The fields**: a patchwork of stone-walled plots (wheat, carrots, potatoes, beetroot and wildflower meadows) with irrigation channels, across rolling hills with orchards and copses.
+- **The Deep Mine** (east): an open pit stepping down four terraces, with ladders between them. Every ore is here, and the deeper you go the richer it gets: Copper and Ironheart up top, then Silver, then Stormsteel, then Tamahagane on the pit floor. About 270 nodes in all.
+  - Greta, the Mine Foreman, pays the best prices in the tower for raw ore.
+- **The Fishery** (south-west lake): a dock and a fisher's shack. Nell sells rods and buys your catch.
+- **The Old Keep** (north, on a hill): a walled tower whose courtyard holds the Stair Gate.
+
+**Quests**: all mining and forging.
+- Greta: Breaking Ground, The Silver Seam, Storm in the Stone, The Deepest Seam, Fill the Ore Cart, Master of the Pit, and the repeatable Shift Work.
+- Torvald: Warm the Anvil, A Wall of Iron, Silver Mail, Storm-Tempered, Jewel Steel (a Masterwork Tier IV weapon), Smelter's Work, and the repeatable Forge Orders.
+- Forge objectives can now ask for weapons or armor, a metal, and a minimum quality.
+
 ## Roadmap
-5. Floors (part 6):
-   - Floor 6: the Canyon Badlands, with a high-defense, high-health, poisonous scorpion guardian
+5. Floors (part 7):
+   - Floor 7: the Canyon Badlands, with a high-defense, high-health, poisonous scorpion guardian
    - hydra-kind return as regular floor mobs around Floor 15
 
 ## Layout
@@ -533,6 +556,7 @@ behavior_pack/
     floor4_gen.js     Floor 4 layout: frozen peaks, Frosthollow, the Frozen Cirque (pure code)
     frostgiant.js     Floor 4 guardian fight (Chill, braziers, icicles, breath)
     floor5_gen.js     Floor 5 layout: the ten-story palace, its mazes and halls, the gardens (pure code)
+    floor6_gen.js     Floor 6 layout: Hearthvale's town, cottages, fields, Deep Mine, fishery, keep (pure code)
     yokai.js          Floor 5: the yokai seals, the Kitsune, Kappa, Tengu and Oni fights, the lesser yokai's bites
     armor.js          the Yokai Regalia set effects
     thunderhoof.js    Floor 3 guardian fight

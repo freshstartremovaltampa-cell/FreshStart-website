@@ -13,6 +13,7 @@ import { countItem, give, itemName, takeAll } from "./inventory.js";
 import { QUALITIES, weaponLore } from "./weapons.js";
 import { INFUSIONS } from "./weapon_data.js";
 import { show } from "./ui.js";
+import { claimHome, homeList, homeOf, homeOwners, travelHome } from "./floors.js";
 
 export const MAX_ACTIVE = 8;
 const QUALITY_RANK = { crude: 0, standard: 1, fine: 2, masterwork: 3 };
@@ -75,7 +76,11 @@ export function objectiveLabel(o) {
     case "boss": return `Defeat ${names}`;
     case "collect": return `Bring ${itemName(o.item)}`;
     case "mine": return `Mine ${names}`;
-    case "forge": return o.minQuality ? `Forge ${QUALITIES[o.minQuality].name}§f+ weapons` : "Forge weapons";
+    case "forge": {
+      const what = o.kind === "armor" ? "armor pieces" : o.kind === "weapon" ? "weapons" : o.kind ? "items" : "weapons or armor";
+      const metal = o.metal ? `${itemName(o.metal).replace(/ Ingot$/, "")} ` : "";
+      return `Forge ${o.minQuality ? `${QUALITIES[o.minQuality].name}§f+ ` : ""}${metal}${what}`;
+    }
     case "cook": return o.target ? `Cook ${names}` : "Cook dishes";
     case "cook_perfect": return "Cook perfect dishes";
     case "level": return "Reach combat level";
@@ -88,7 +93,12 @@ export function objectiveLabel(o) {
 
 function matches(o, type, key) {
   if (o.type !== type) return false;
-  if (type === "forge") return !o.minQuality || QUALITY_RANK[key] >= QUALITY_RANK[o.minQuality];
+  if (type === "forge") { // key: the quality, or { quality, kind: "weapon" | "armor", metal: ingot id }
+    const f = typeof key === "string" ? { quality: key } : key;
+    if (o.kind && f.kind !== o.kind) return false;
+    if (o.metal && f.metal !== o.metal) return false;
+    return !o.minQuality || QUALITY_RANK[f.quality] >= QUALITY_RANK[o.minQuality];
+  }
   const targets = objectiveTarget(o);
   return targets.length === 0 || targets.includes(key);
 }
@@ -241,12 +251,45 @@ export async function openNpc(player, npcTypeId) {
     const d = DIFFICULTY[q.difficulty];
     form.button(`${STATUS_TAG[st]}§r${st === "locked" ? "§8" : "§f"}${q.name}\n${d.color}${d.name}`);
   }
+  const steward = npc.key === "steward";
+  if (steward) form.button("§aChoose your home", "textures/items/bed_red");
   form.button("§6Shop", "textures/items/gold_nugget");
   form.button("Goodbye");
   const res = await show(player, form);
   if (res.canceled || res.selection === undefined) return;
   if (res.selection < quests.length) return openQuest(player, quests[res.selection][0], npcTypeId);
-  if (res.selection === quests.length) return openShop(player, npc.key, npcTypeId);
+  let i = res.selection - quests.length;
+  if (steward) { if (i === 0) return openHomes(player, npcTypeId); i--; }
+  if (i === 0) return openShop(player, npc.key, npcTypeId);
+}
+
+/** The Steward's list of Hearthvale's cottages: claim a free one (or keep yours) as your home. */
+export async function openHomes(player, npcTypeId) {
+  const owners = homeOwners();
+  const mine = homeOf(player);
+  const homes = homeList();
+  const form = new ActionFormData().title("§l§6Hearthvale's Cottages").body(
+    (mine ? `§fYour home: §a${mine.name}§f (${mine.where}).\n` : "§fYou have no home yet.\n") +
+    "§7Every cottage has a bed, chests, a crafting table, a furnace and a barrel. Your home becomes your respawn point, " +
+    "and Map & Travel can take you back to it from any floor. Choosing another gives up your old one.");
+  for (const h of homes) {
+    const o = owners[h.id];
+    const tag = o?.id === player.id ? "§a[Yours]" : o ? `§8[${o.name}'s]` : "§2[Free]";
+    form.button(`${tag} §r${o && o.id !== player.id ? "§8" : "§f"}${h.name}\n§7${h.where}`);
+  }
+  form.button("Back");
+  const res = await show(player, form);
+  if (res.canceled || res.selection === undefined) return;
+  const h = homes[res.selection];
+  if (!h) return npcTypeId ? openNpc(player, npcTypeId) : undefined;
+  if (mine?.id === h.id) { travelHome(player); return; }
+  if (!claimHome(player, h.id)) {
+    player.sendMessage(`§c[Ponce] ${h.name} belongs to ${owners[h.id].name}. §7Pick a free cottage.`);
+    return openHomes(player, npcTypeId);
+  }
+  player.sendMessage(`§a[Ponce] ${h.name} is yours. §7The key is under the mat. Your bed there is now your respawn point.`);
+  player.playSound("random.levelup", { pitch: 1.2 });
+  travelHome(player);
 }
 
 export function questDetailText(player, q) {

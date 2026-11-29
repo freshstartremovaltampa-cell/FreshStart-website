@@ -33,6 +33,8 @@ export const FLOOR3_MOBS = ["ponce:highland_bull", "ponce:rock_lizard", "ponce:w
 export const FLOOR4_MOBS = ["ponce:frost_wolf", "ponce:glacier_beetle", "ponce:rime_troll", "ponce:ice_wraith"];
 export const FLOOR5_MOBS = ["ponce:kasa_obake", "ponce:chochin_obake", "ponce:kamaitachi", "ponce:tanuki"];
 
+export const ORE_NODES = ["ponce:ember_copper_node", "ponce:ironheart_node", "ponce:glimmer_silver_node", "ponce:stormsteel_node", "ponce:tamahagane_node"];
+
 export const FLOOR1_MOBS = [
   "ponce:meadow_jelly", "ponce:thornback_hare", "ponce:field_wasp",
   "ponce:tusk_boar", "ponce:burrow_mole", "ponce:moss_golemite",
@@ -70,6 +72,23 @@ export const NPCS = {
   "ponce:npc_cook": {
     key: "cook", name: "Pip, the Cook",
     greeting: "Oh! Hungry? Everyone's hungry up here. A good meal before a hard fight is half the battle. The other half is the fighting, I suppose.",
+  },
+  // Floor 6, Hearthvale: the kingdom where climbers rest
+  "ponce:npc_steward": {
+    key: "steward", name: "Aldous, the Steward",
+    greeting: "Welcome to Hearthvale, climber. No beast walks these fields, and no guardian bars the stair. The crown keeps a dozen cottages for those who climb. Pick one and call it home.",
+  },
+  "ponce:npc_foreman": {
+    key: "foreman", name: "Greta, the Mine Foreman",
+    greeting: "The Deep Mine's the richest pit in the tower: copper up top, silver and stormsteel lower down, and tamahagane at the very bottom. I'll buy every lump of raw ore you haul up.",
+  },
+  "ponce:npc_forgemaster": {
+    key: "forgemaster", name: "Torvald, the Forgemaster",
+    greeting: "Four forges, one quench trough and all the coal you can carry. This is the Great Forge. Bram taught you to hammer; I'll teach you to make armor and blades worth keeping.",
+  },
+  "ponce:npc_fisher": {
+    key: "fisher", name: "Nell, the Fisher",
+    greeting: "Quiet out here on the dock, isn't it? Cast a line. The lake's full, and Pip at the Hearth & Kettle pays well for a fresh catch. So do I.",
   },
 };
 
@@ -332,6 +351,83 @@ export const QUESTS = [
     desc: "Jelly Gel makes the best tarts. I'll pay for it!",
     objectives: [{ type: "collect", item: "ponce:jelly_gel", count: 8 }],
     rewards: { xp: 30, col: 30 } },
+
+  // ---------------- Greta: the Deep Mine (Floor 6) ----------------
+  { id: "breaking_ground", giver: "foreman", difficulty: 1, name: "Breaking Ground",
+    desc: "Start at the top terrace, like everyone does. Copper and ironheart, and lots of it.",
+    requires: { floor: 6 },
+    objectives: [{ type: "mine", target: "ponce:ember_copper_node", count: 15 }, { type: "mine", target: "ponce:ironheart_node", count: 15 }],
+    rewards: { xp: 600, col: 250, items: [["minecraft:coal", 16]], jobXp: { mining: 300 } } },
+  { id: "silver_seam", giver: "foreman", difficulty: 2, name: "The Silver Seam",
+    desc: "The second terrace glitters if you hold a lantern to it. Glimmer silver. Bring it up.",
+    requires: { floor: 6, quests: ["breaking_ground"] },
+    objectives: [{ type: "mine", target: "ponce:glimmer_silver_node", count: 20 }],
+    rewards: { xp: 900, col: 400, items: [["ponce:glimmer_silver_ingot", 4]], jobXp: { mining: 450 } } },
+  { id: "storm_in_stone", giver: "foreman", difficulty: 2, name: "Storm in the Stone",
+    desc: "Stormsteel hums when your pick hits it. The third terrace is full of the stuff.",
+    requires: { floor: 6, quests: ["silver_seam"] },
+    objectives: [{ type: "mine", target: "ponce:stormsteel_node", count: 20 }],
+    rewards: { xp: 1100, col: 500, items: [["ponce:stormsteel_ingot", 4]], jobXp: { mining: 600 } } },
+  { id: "deep_seam", giver: "foreman", difficulty: 3, name: "The Deepest Seam",
+    desc: "At the bottom of the pit lies tamahagane, as fine as anything in Sayo's gardens. Mining 20 and a diamond pick, or don't bother climbing down.",
+    requires: { floor: 6, quests: ["storm_in_stone"] },
+    objectives: [{ type: "mine", target: "ponce:tamahagane_node", count: 20 }],
+    rewards: { xp: 1800, col: 800, items: [["ponce:tamahagane_ingot", 4]], jobXp: { mining: 900 } } },
+  { id: "ore_cart", giver: "foreman", difficulty: 2, name: "Fill the Ore Cart",
+    desc: "The smelters in town are short. Fill a cart for them: raw ore, unsmelted.",
+    requires: { floor: 6 },
+    objectives: [{ type: "collect", item: "ponce:raw_ironheart", count: 12 }, { type: "collect", item: "ponce:raw_glimmer_silver", count: 8 },
+      { type: "collect", item: "ponce:raw_stormsteel", count: 4 }],
+    rewards: { xp: 800, col: 650, items: [["minecraft:coal", 32]] } },
+  { id: "master_miner", giver: "foreman", difficulty: 3, name: "Master of the Pit",
+    desc: "Few climbers reach Mining 30. Do it, and every lode in the tower will know your name.",
+    requires: { floor: 6, quests: ["deep_seam"] },
+    objectives: [{ type: "job", job: "mining", count: 30 }, { type: "mine", target: ORE_NODES, count: 60, label: "ore nodes" }],
+    rewards: { xp: 3000, col: 1500, items: [["minecraft:diamond_pickaxe", 1], ["ponce:tamahagane_ingot", 6]] } },
+  { id: "shift_work", giver: "foreman", difficulty: 1, repeatable: true, name: "Shift Work (repeatable)",
+    desc: "A day's work in the pit, any ore you like.",
+    requires: { floor: 6 },
+    objectives: [{ type: "mine", target: ORE_NODES, count: 30, label: "ore nodes" }],
+    rewards: { xp: 350, col: 220, items: [["minecraft:coal", 8]], jobXp: { mining: 150 } } },
+
+  // ---------------- Torvald: the Great Forge (Floor 6) ----------------
+  { id: "warm_the_anvil", giver: "forgemaster", difficulty: 1, name: "Warm the Anvil",
+    desc: "Let's see your hands. Forge me a full set of Ember Copper armor: helm, chest, legs, boots.",
+    requires: { floor: 6 },
+    objectives: [{ type: "forge", kind: "armor", metal: "ponce:ember_copper_ingot", count: 4 }],
+    rewards: { xp: 600, col: 300, items: [["ponce:ironheart_ingot", 8]], jobXp: { smithing: 300 } } },
+  { id: "iron_wall", giver: "forgemaster", difficulty: 2, name: "A Wall of Iron",
+    desc: "Ironheart armor and an Ironheart blade, all of it at least Standard. No crude work in my forge.",
+    requires: { floor: 6, quests: ["warm_the_anvil"] },
+    objectives: [{ type: "forge", kind: "armor", metal: "ponce:ironheart_ingot", minQuality: "standard", count: 4 },
+      { type: "forge", kind: "weapon", metal: "ponce:ironheart_ingot", minQuality: "standard", count: 1 }],
+    rewards: { xp: 900, col: 450, items: [["ponce:glimmer_silver_ingot", 8]], jobXp: { smithing: 450 } } },
+  { id: "silver_mail", giver: "forgemaster", difficulty: 2, name: "Silver Mail",
+    desc: "Glimmer silver is soft and bright. Easy to overwork. Two Fine pieces of silver armor, if you can.",
+    requires: { floor: 6, quests: ["iron_wall"] },
+    objectives: [{ type: "forge", kind: "armor", metal: "ponce:glimmer_silver_ingot", minQuality: "fine", count: 2 }],
+    rewards: { xp: 1100, col: 550, items: [["ponce:stormsteel_ingot", 6]], jobXp: { smithing: 600 } } },
+  { id: "storm_temper", giver: "forgemaster", difficulty: 3, name: "Storm-Tempered",
+    desc: "Stormsteel fights the hammer. A Fine stormsteel weapon and two Fine stormsteel armor pieces.",
+    requires: { floor: 6, quests: ["silver_mail"] },
+    objectives: [{ type: "forge", kind: "weapon", metal: "ponce:stormsteel_ingot", minQuality: "fine", count: 1 },
+      { type: "forge", kind: "armor", metal: "ponce:stormsteel_ingot", minQuality: "fine", count: 2 }],
+    rewards: { xp: 1600, col: 750, items: [["ponce:tamahagane_ingot", 4]], jobXp: { smithing: 800 } } },
+  { id: "jewel_steel", giver: "forgemaster", difficulty: 3, name: "Jewel Steel",
+    desc: "Tamahagane. Folded, hammered, quenched just so. Bring me one Masterwork piece of it, weapon or armor, and I'll call you a smith.",
+    requires: { floor: 6, quests: ["storm_temper"] },
+    objectives: [{ type: "forge", metal: "ponce:tamahagane_ingot", minQuality: "masterwork", count: 1 }],
+    rewards: { xp: 3000, col: 1400, weapon: { kind: "masterwork_t4" }, jobXp: { smithing: 1200 } } },
+  { id: "smelters_work", giver: "forgemaster", difficulty: 2, name: "Smelter's Work",
+    desc: "Smelt your ore in the furnaces by the back wall. Coal comes out of the mine with the ore. Bring me ingots.",
+    requires: { floor: 6 },
+    objectives: [{ type: "collect", item: "ponce:ironheart_ingot", count: 10 }, { type: "collect", item: "ponce:glimmer_silver_ingot", count: 6 }],
+    rewards: { xp: 700, col: 600, items: [["minecraft:coal", 24]], jobXp: { smithing: 250 } } },
+  { id: "forge_orders", giver: "forgemaster", difficulty: 1, repeatable: true, name: "Forge Orders (repeatable)",
+    desc: "Climbers always need gear. Forge whatever you like, as long as it's at least Standard.",
+    requires: { floor: 6 },
+    objectives: [{ type: "forge", minQuality: "standard", count: 4 }],
+    rewards: { xp: 400, col: 260, items: [["minecraft:coal", 8]], jobXp: { smithing: 200 } } },
 ];
 
 export const QUESTS_BY_ID = Object.fromEntries(QUESTS.map((q) => [q.id, q]));
@@ -382,6 +478,27 @@ export const SHOPS = {
       ["minecraft:iron_pickaxe", 250, { miningLevel: 12 }], ["minecraft:diamond_pickaxe", 900, { miningLevel: 20 }],
     ],
     sell: [],
+  },
+  steward: { // furnishings for your cottage
+    buy: [["minecraft:bed", 40], ["minecraft:chest", 15], ["minecraft:barrel", 15], ["minecraft:furnace", 20], ["minecraft:crafting_table", 10],
+      ["minecraft:lantern", 10, { count: 2 }], ["minecraft:flower_pot", 5, { count: 2 }], ["minecraft:painting", 12], ["minecraft:bookshelf", 30],
+      ["minecraft:oak_door", 8]],
+    sell: [["minecraft:wheat", 1], ["minecraft:carrot", 1], ["minecraft:potato", 1], ["minecraft:beetroot", 1]],
+  },
+  foreman: { // the best prices for raw ore in the tower
+    buy: [["minecraft:coal", 14, { count: 8 }], ["minecraft:torch", 8, { count: 16 }],
+      ["minecraft:stone_pickaxe", 55, { miningLevel: 5 }], ["minecraft:iron_pickaxe", 230, { miningLevel: 12 }], ["minecraft:diamond_pickaxe", 850, { miningLevel: 20 }]],
+    sell: [["ponce:raw_ember_copper", 6], ["ponce:raw_ironheart", 14], ["ponce:raw_glimmer_silver", 32], ["ponce:raw_stormsteel", 50],
+      ["ponce:raw_tamahagane", 110], ["minecraft:coal", 2]],
+  },
+  forgemaster: {
+    buy: [["minecraft:coal", 14, { count: 8 }], ["ponce:smith_hammer", 30], ["ponce:smithing_forge", 200], ["ponce:infusion_table", 1200]],
+    sell: [["ponce:ember_copper_ingot", 8], ["ponce:ironheart_ingot", 20], ["ponce:glimmer_silver_ingot", 48], ["ponce:stormsteel_ingot", 85],
+      ["ponce:tamahagane_ingot", 200]],
+  },
+  fisher: {
+    buy: [["minecraft:fishing_rod", 30], ["minecraft:cooked_cod", 10, { count: 2 }], ["minecraft:cooked_salmon", 12, { count: 2 }]],
+    sell: [["minecraft:cod", 4], ["minecraft:salmon", 6], ["minecraft:tropical_fish", 12], ["minecraft:pufferfish", 15]],
   },
   cook: {
     buy: [["ponce:cooking_pot", 150], ["ponce:boar_skewer", 25], ["ponce:hare_stew", 35], ["ponce:jelly_tart", 40],

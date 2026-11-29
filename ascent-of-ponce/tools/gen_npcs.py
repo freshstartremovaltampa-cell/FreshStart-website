@@ -35,6 +35,15 @@ NPCS = [
      {"hair": (235, 225, 200), "shirt": (60, 110, 150), "trim": (240, 245, 250), "pants": (80, 70, 60), "boots": (60, 46, 36), "eyes": (80, 150, 200)}),
     ("npc_shrine", "Sayo, the Shrine Keeper", ("#F0F0F0", "#B42828"),
      {"hair": (24, 20, 24), "shirt": (240, 240, 236), "trim": (190, 40, 40), "pants": (180, 36, 40), "boots": (60, 40, 30), "eyes": (60, 40, 30)}),
+    # Floor 6, Hearthvale
+    ("npc_steward", "Aldous, the Steward", ("#284A8C", "#E6C35A"),
+     {"hair": (120, 120, 126), "beard": (140, 140, 146), "shirt": (40, 70, 140), "trim": (230, 195, 90), "pants": (50, 46, 60), "boots": (36, 30, 28), "eyes": (70, 90, 130)}),
+    ("npc_foreman", "Greta, the Mine Foreman", ("#6E5A3C", "#F0B428"),
+     {"hair": (150, 60, 30), "shirt": (120, 96, 64), "apron": (80, 66, 50), "pants": (70, 64, 60), "boots": (40, 34, 30), "eyes": (60, 100, 60), "skin": (210, 160, 125)}),
+    ("npc_forgemaster", "Torvald, the Forgemaster", ("#3C3C3C", "#E66E28"),
+     {"hair": (40, 30, 26), "beard": (60, 44, 36), "shirt": (70, 66, 62), "apron": (90, 60, 36), "pants": (50, 46, 44), "boots": (30, 26, 24), "eyes": (110, 70, 40), "skin": (190, 135, 100)}),
+    ("npc_fisher", "Nell, the Fisher", ("#2A6E78", "#F0DC8C"),
+     {"hair": (220, 190, 120), "shirt": (220, 200, 80), "trim": (40, 110, 120), "pants": (50, 80, 100), "boots": (40, 50, 40), "eyes": (60, 120, 150)}),
 ]
 
 

@@ -29,7 +29,12 @@ const COLORS = {
   brick_slab: [122, 122, 122], deepslate_tiles: [54, 54, 58], deepslate_tile_slab: [60, 60, 64], polished_blackstone: [52, 48, 56], froglight: [250, 236, 170],
   soul_lantern: [90, 200, 230], gravel: [130, 126, 124], bamboo: [110, 150, 50], cherry_log: [70, 40, 46], cherry_leaves: [236, 170, 200], pink_petals: [240, 180, 210],
   red_wool: [180, 40, 40], tamahagane_node: [50, 50, 60], infusion_table: [88, 58, 30], mangrove_planks: [118, 54, 48],
+  oak_fence: [150, 120, 80], red_carpet: [170, 30, 30], crafting_table: [140, 100, 60], rail: [120, 110, 100], oak_pressure_plate: [170, 136, 86],
+  farmland: [100, 66, 40], ladder_east: [150, 120, 70],
 };
+for (const d of "nsew") { COLORS[`bed_head_${d}`] = [200, 40, 40]; COLORS[`bed_foot_${d}`] = [220, 220, 220]; }
+for (const [c, col] of [["wheat", [214, 190, 80]], ["carrots", [230, 130, 40]], ["potatoes", [120, 170, 60]], ["beetroot", [150, 40, 60]]])
+  for (let i = 0; i <= 7; i++) COLORS[`${c}_${i}`] = col;
 const blocks = new Map();
 const set = (k, x, y, z) => (k === "air" ? blocks.delete(`${x},${y},${z}`) : blocks.set(`${x},${y},${z}`, k));
 const { min, max } = g.CHUNK_BOUNDS;
@@ -59,7 +64,9 @@ for (let z = C.z - R; z < C.z + R; z++) for (let x = C.x - R; x < C.x + R; x++) 
 }
 fs.writeFileSync(`${out}/floor${n}_map.json`, JSON.stringify({ size, map }));
 // Town and arena blocks (above ground only, so the renders stay light)
-for (const [name, cx, cz, r] of [["town", C.x, C.z, 56], ["arena", g.ARENA.x, g.ARENA.z, 34]]) {
+const views = [["town", C.x, C.z, Math.max(56, (F.townRadius ?? 50) + 6)], ["arena", g.ARENA.x, g.ARENA.z, 34]];
+if (g.MINE_INFO) views.push(["mine", g.MINE_INFO.x, g.MINE_INFO.z, g.MINE_INFO.r + 16]);
+for (const [name, cx, cz, r] of views) {
   const list = [];
   for (const [k, v] of blocks) {
     const [x, y, z] = k.split(",").map(Number);
