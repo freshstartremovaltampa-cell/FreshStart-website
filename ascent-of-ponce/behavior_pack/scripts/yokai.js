@@ -41,7 +41,7 @@ export const YOKAI = {
 const MINIS = ["kitsune", "kappa", "tengu"];
 
 export const TUNING = {
-  repeatPieceChance: 0.25, leashTicks: 20 * 60, sealCooldown: 100,
+  repeatPieceChance: 0.25, soulChance: 0.15, leashTicks: 20 * 60, sealCooldown: 100,
   // Kitsune
   foxfireEvery: 110, foxfireWindup: 25, foxfireRadius: 2, foxfireDamage: 8, blinkEvery: 160, illusionsAt: [0.7, 0.35], illusions: 2, illusionBurst: 5,
   // Kappa
@@ -530,6 +530,10 @@ function rewardYokai(boss) {
       give(p, new ItemStack(info.piece, 1));
       p.sendMessage(`§d[Ponce] §fThe yokai's spirit leaves you a piece of the §dYokai Regalia§f: ${info.piece === "ponce:kitsune_mask" ? "the Kitsune Mask" : info.piece === "ponce:kappa_cuirass" ? "the Kappa Shell Cuirass" : info.piece === "ponce:tengu_hakama" ? "the Tengu Hakama" : "the Oni-Iron Greaves"}.`);
       p.playSound("random.totem");
+    }
+    if (!info.guardian && Math.random() < TUNING.soulChance) {
+      give(p, new ItemStack("ponce:yokai_soul", 1));
+      p.sendMessage("§b[Ponce] §fA §bYokai Soul§f lingers where the yokai fell. §7It powers an Infusion Table.");
     }
     if (!info.guardian && MINIS.every((k) => done[k]) && first) p.sendMessage("§c[Ponce] §fAll three yokai are defeated. §7The Oni's seal on the top floor will answer you now.");
     markDirty(p);

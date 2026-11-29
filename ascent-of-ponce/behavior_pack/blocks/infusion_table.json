@@ -1,0 +1,31 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:block": {
+    "description": {
+      "identifier": "ponce:infusion_table",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 3
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 30
+      },
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ponce_infusion_side",
+          "render_method": "opaque"
+        },
+        "up": {
+          "texture": "ponce_infusion_top",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:map_color": "#58381E"
+    }
+  }
+}

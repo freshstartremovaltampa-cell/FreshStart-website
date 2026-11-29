@@ -28,7 +28,7 @@ const COLORS = {
   calcite: [224, 226, 220], gold_block: [246, 208, 62], polished_andesite: [134, 138, 136], andesite: [136, 136, 136], andesite_slab: [136, 136, 136],
   brick_slab: [122, 122, 122], deepslate_tiles: [54, 54, 58], deepslate_tile_slab: [60, 60, 64], polished_blackstone: [52, 48, 56], froglight: [250, 236, 170],
   soul_lantern: [90, 200, 230], gravel: [130, 126, 124], bamboo: [110, 150, 50], cherry_log: [70, 40, 46], cherry_leaves: [236, 170, 200], pink_petals: [240, 180, 210],
-  red_wool: [180, 40, 40], tamahagane_node: [50, 50, 60], mangrove_planks: [118, 54, 48],
+  red_wool: [180, 40, 40], tamahagane_node: [50, 50, 60], infusion_table: [88, 58, 30], mangrove_planks: [118, 54, 48],
 };
 const blocks = new Map();
 const set = (k, x, y, z) => (k === "air" ? blocks.delete(`${x},${y},${z}`) : blocks.set(`${x},${y},${z}`, k));

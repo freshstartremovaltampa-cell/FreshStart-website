@@ -570,6 +570,16 @@ def armor():
         }}})
 
 
+def yokai_soul():
+    """Dropped (15%) by the three yokai mini-bosses. Powers the Infusion Table."""
+    def soul(img):
+        blob(img, 7.5, 8.5, 4.5, 5, (150, 210, 255, 200), noise=8)
+        blob(img, 7.5, 9, 2.5, 3, (240, 250, 255, 255), noise=4)
+        for i in range(4):  # a wisp of a tail
+            img.putpixel((9 + i // 2, 3 + i), (150, 210, 255, 220))
+    m.drop_item("yokai_soul", "§bYokai Soul", soul, extra={"minecraft:glint": True})
+
+
 def resources():
     path = f"{RP}/textures/item_texture.json"
     data = json.load(open(path))
@@ -611,5 +621,6 @@ if __name__ == "__main__":
     tengu()
     oni()
     armor()
+    yokai_soul()
     resources()
     print("Generated Floor 5 creatures, yokai and the Yokai Regalia.")

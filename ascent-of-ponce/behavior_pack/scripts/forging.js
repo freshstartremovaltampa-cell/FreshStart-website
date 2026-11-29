@@ -137,10 +137,8 @@ export async function openForgeMenu(player, block) {
     .body(`§7Smithing level: §e${level}\n§7What will you forge?`)
     .button("§fWeapons", "textures/items/iron_sword")
     .button("§fArmor", "textures/items/iron_chestplate")
-    .button("§dInfuse unique armor", "textures/items/diamond_chestplate")
     .button("Close"));
-  if (pick.canceled || pick.selection > 2) return;
-  if (pick.selection === 2) return infuseUnique(player, block, level);
+  if (pick.canceled || pick.selection > 1) return;
   const armor = pick.selection === 1;
   const list = armor ? ARMOR_ORDER : ORDER;
 
@@ -244,14 +242,17 @@ async function pickInfusions(player, def) {
   return picked;
 }
 
-// ---------- Infusing unique armor ----------
-// The Yokai Regalia can't be forged, so it's infused after the fact: pick a piece from your inventory,
-// then fill its slots from the armor infusions. Infusions it already has stay for free; new ones cost
-// their materials. Changing one replaces it.
+// ---------- Infusing unique armor: the Infusion Table ----------
+// The Yokai Regalia can't be forged, so it's infused after the fact at an Infusion Table: put in a
+// piece (from your inventory) and the monster drops, and the table, powered by a Yokai Soul, binds them.
+// Infusions it already has stay for free; new ones cost their drops plus one Yokai Soul per infusing.
+// Changing one replaces it. Yokai Souls drop (15%) from the palace's three yokai mini-bosses.
 
 export const UNIQUE_ARMOR = ["ponce:kitsune_mask", "ponce:kappa_cuirass", "ponce:tengu_hakama", "ponce:oni_greaves"];
 export const UNIQUE_SLOTS = 2;
 export const UNIQUE_SMITHING = 18;
+export const INFUSION_TABLE = "ponce:infusion_table";
+export const YOKAI_SOUL = "ponce:yokai_soul";
 
 export function itemInfusions(item) {
   try { return JSON.parse(item?.getDynamicProperty?.("ponce:infusions") ?? "[]"); } catch { return []; }
@@ -264,28 +265,31 @@ export function uniqueLore(infusions) {
   return lines;
 }
 
-async function infuseUnique(player, block, level) {
+export async function infuseUnique(player, block) {
+  const level = jobLevel(getData(player), "smithing");
   if (level < UNIQUE_SMITHING) {
     player.sendMessage(`§7[Ponce] Infusing unique armor needs Smithing §e${UNIQUE_SMITHING}§7 (you're ${level}).`);
-    return openForgeMenu(player, block);
+    return;
   }
   const inv = player.getComponent("minecraft:inventory")?.container;
   const pieces = [];
   for (let i = 0; i < (inv?.size ?? 0); i++) { const it = inv.getItem(i); if (it && UNIQUE_ARMOR.includes(it.typeId)) pieces.push(i); }
   if (!pieces.length) {
     player.sendMessage("§7[Ponce] Bring a piece of the §dYokai Regalia§7 in your inventory (take it off first) to infuse it.");
-    return openForgeMenu(player, block);
+    return;
   }
-  const chooser = new ActionFormData().title("§l§dInfuse unique armor").body("§7Pick the piece to infuse. Infusions it already has stay for free; new ones cost their materials.");
+  const souls = countItem(player, YOKAI_SOUL);
+  const chooser = new ActionFormData().title("§l§dInfusion Table").body(
+    "§7Put a piece of unique armor on the table, then the monster drops to bind into it. " +
+    `Each infusing is powered by a §bYokai Soul§7 (you have §f${souls}§7). Infusions it already has stay for free.`);
   for (const i of pieces) {
     const it = inv.getItem(i);
     const now = itemInfusions(it).map((id) => ARMOR_INFUSIONS[id]?.name).filter(Boolean);
     chooser.button(`§f${itemName(it.typeId)}\n§8${now.length ? now.join(", ") : "no infusions"}`);
   }
-  chooser.button("Back");
+  chooser.button("Close");
   const c = await show(player, chooser);
-  if (c.canceled) return;
-  if (c.selection >= pieces.length) return openForgeMenu(player, block);
+  if (c.canceled || c.selection === undefined || c.selection >= pieces.length) return;
   const slot = pieces[c.selection];
   const item = inv.getItem(slot);
   const current = itemInfusions(item);
@@ -298,7 +302,12 @@ async function infuseUnique(player, block, level) {
   if (res.canceled) return;
   const picked = [];
   for (const v of res.formValues.filter((x) => typeof x === "number")) { const id = ids[v - 1]; if (id && !picked.includes(id)) picked.push(id); }
-  const cost = totalMaterials([], picked.filter((id) => !current.includes(id)), ARMOR_INFUSIONS);
+  const added = picked.filter((id) => !current.includes(id));
+  const cost = totalMaterials(added.length ? [{ item: YOKAI_SOUL, count: 1 }] : [], added, ARMOR_INFUSIONS);
+  if (added.length && countItem(player, YOKAI_SOUL) < 1) {
+    player.sendMessage("§c[Ponce] The table is cold. §7Infusing needs a §bYokai Soul§7 to power it (the palace's three yokai sometimes leave one).");
+    return;
+  }
   if (!hasAll(player, cost)) {
     player.sendMessage("§c[Ponce] You don't have the materials for those infusions.");
     return;
@@ -313,7 +322,7 @@ async function infuseUnique(player, block, level) {
   try { dim.spawnParticle("minecraft:totem_particle", top); } catch { /* ignore */ }
   dim.playSound("block.enchanting_table.use", top, { volume: 1, pitch: 0.8 });
   player.sendMessage(`§d[Forge] §f${itemName(fresh.typeId)}§7: ${picked.length ? picked.map((id) => ARMOR_INFUSIONS[id].name).join(", ") : "infusions removed"}.`);
-  if (cost.length) addJobXp(player, "smithing", 40 * cost.length);
+  if (added.length) addJobXp(player, "smithing", 40 * added.length);
 }
 
 // ---------- Minigame ----------
@@ -543,6 +552,18 @@ export function registerForging() {
     system.run(() => {
       const block = dim.getBlock(loc);
       if (block?.typeId === FORGE && player.isValid) openForgeMenu(player, block);
+    });
+  });
+
+  world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+    if (ev.block.typeId !== INFUSION_TABLE || ev.isFirstEvent === false) return;
+    ev.cancel = true;
+    const { player } = ev;
+    const loc = { ...ev.block.location };
+    const dim = ev.block.dimension;
+    system.run(() => {
+      const block = dim.getBlock(loc);
+      if (block?.typeId === INFUSION_TABLE && player.isValid) infuseUnique(player, block);
     });
   });
 

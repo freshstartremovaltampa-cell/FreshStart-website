@@ -347,6 +347,7 @@ function buildHub(st) {
   PB("red_concrete", -4, y + 1, -26, -4, y + 4, -26); PB("red_concrete", 4, y + 1, -26, 4, y + 4, -26);
   PB("polished_blackstone", -5, y + 5, -26, 5, y + 5, -26);
   PO("gold_block", 0, y + 1, -28);
+  PO("infusion_table", 6, y + 1, -24); PO("soul_lantern", 7, y + 1, -25); // an Infusion Table beside Sayo's shrine
   NPC_SPOTS["ponce:npc_shrine"] = { x: C.x + 0.5, y: y + 1, z: C.z - 23.5 };
   // Bram's corner (west), Pip's kitchen (east), Wren's stall (south-east)
   PO("forge", -20, y + 1, -8); PO("anvil", -20, y + 1, -10); PO("furnace", -22, y + 1, -8);

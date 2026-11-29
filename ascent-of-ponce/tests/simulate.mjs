@@ -714,19 +714,23 @@ console.log("forms shown:", log.length);
     j.items[j.items.indexOf(undefined)] = mask;
     j.items[j.items.indexOf(undefined)] = new ItemStack("ponce:frozen_heart", 1);
     j.items[j.items.indexOf(undefined)] = new ItemStack("ponce:hydra_fang", 1);
+    const table = dim.setBlock({ x: 302, y: 64, z: 1 }, "ponce:infusion_table");
     const infuse = async (values) => {
-      globalThis.nextFormResponse = [{ canceled: false, selection: 2 }, { canceled: false, selection: 0 }, { canceled: false, formValues: values }];
-      fireBefore("playerInteractWithBlock", { block: forge, player: j, isFirstEvent: true, cancel: false });
+      globalThis.nextFormResponse = [{ canceled: false, selection: 0 }, { canceled: false, formValues: values }];
+      const e = fireBefore("playerInteractWithBlock", { block: table, player: j, isFirstEvent: true, cancel: false });
       system.tick(1); await flush(); await flush();
+      return e;
     };
     const savedLevel = d.jobs.smithing.level;
     d.jobs.smithing.level = 10;
-    globalThis.nextFormResponse = [{ canceled: false, selection: 2 }, { canceled: true }];
-    fireBefore("playerInteractWithBlock", { block: forge, player: j, isFirstEvent: true, cancel: false });
-    system.tick(1); await flush(); await flush();
-    assert(F.itemInfusions(mask).length === 0 && j.msgs.some((m) => m.includes("Smithing §e18")), "infusing unique armor needs Smithing 18");
+    const e0 = await infuse([ids.indexOf("ponce:frozen_heart") + 1, 0]);
+    assert(e0.cancel && F.itemInfusions(mask).length === 0 && j.msgs.some((m) => m.includes("Smithing §e18")), "the Infusion Table needs Smithing 18");
     d.jobs.smithing.level = savedLevel;
     await infuse([ids.indexOf("ponce:frozen_heart") + 1, ids.indexOf("ponce:hydra_fang") + 1]);
+    assert(F.itemInfusions(mask).length === 0 && count("ponce:frozen_heart") === 1 && j.msgs.some((m) => m.includes("Yokai Soul")), "without a Yokai Soul to power it, the table stays cold");
+    j.items[j.items.indexOf(undefined)] = new ItemStack("ponce:yokai_soul", 2);
+    await infuse([ids.indexOf("ponce:frozen_heart") + 1, ids.indexOf("ponce:hydra_fang") + 1]);
+    assert(count("ponce:yokai_soul") === 1, "each infusing burns one Yokai Soul");
     const infused = j.items.find((i) => i?.typeId === "ponce:kitsune_mask");
     assert(JSON.stringify(F.itemInfusions(infused)) === '["ponce:frozen_heart","ponce:hydra_fang"]' && count("ponce:frozen_heart") === 0 && count("ponce:hydra_fang") === 0,
       "the forge infuses a Kitsune Mask with a Frozen Heart and Hydra Fangs (2 slots), using up the drops");
@@ -736,8 +740,9 @@ console.log("forms shown:", log.length);
     j.armor = {};
     j.items[j.items.indexOf(undefined)] = new ItemStack("ponce:golemite_core", 1);
     await infuse([ids.indexOf("ponce:frozen_heart") + 1, ids.indexOf("ponce:golemite_core") + 1]);
-    assert(JSON.stringify(F.itemInfusions(j.items.find((i) => i?.typeId === "ponce:kitsune_mask"))) === '["ponce:frozen_heart","ponce:golemite_core"]' && count("ponce:golemite_core") === 0,
-      "re-infusing keeps the Frozen Heart for free and swaps the Hydra Fangs for a Stone Core");
+    assert(JSON.stringify(F.itemInfusions(j.items.find((i) => i?.typeId === "ponce:kitsune_mask"))) === '["ponce:frozen_heart","ponce:golemite_core"]' && count("ponce:golemite_core") === 0 && count("ponce:yokai_soul") === 0,
+      "re-infusing keeps the Frozen Heart for free and swaps the Hydra Fangs for a Stone Core (one more soul)");
+    j.items[j.items.indexOf(undefined)] = new ItemStack("ponce:yokai_soul", 1);
     await infuse([ids.indexOf("ponce:oni_horn") + 1, 0]);
     assert(F.itemInfusions(j.items.find((i) => i?.typeId === "ponce:kitsune_mask")).length === 2 && j.msgs.some((m) => m.includes("don't have the materials")), "without the drops, nothing changes");
 
@@ -2055,6 +2060,7 @@ console.log("forms shown:", log.length);
   assert(typeAt(top.x, top.y, top.z) === "minecraft:polished_andesite" && typeAt(top.x, top.y + 1, top.z) === "minecraft:air" && typeAt(top.x, top.y + 2, top.z) === "minecraft:air",
     "the stair's top step is flush with the next story's floor, with headroom");
   assert(typeAt(GATE.x, GATE.y, GATE.z) === "ponce:stair_gate", "the Stair Gate stands in the Oni's throne room");
+  assert(typeAt(C.x + 6, STORIES[0].y + 1, C.z - 24) === "ponce:infusion_table", "an Infusion Table stands beside Sayo in the entrance hall");
 
   // ---- Yokai only on the maze stories ----
   const mazeSpot = (s) => { const mz = g5.mazeInfo(s); const [dx, dz] = mz.cells[Math.floor(mz.cells.length / 2)]; return { x: C.x + dx + 0.5, y: STORIES[s].y + 1, z: C.z + dz + 0.5 }; };
@@ -2109,6 +2115,7 @@ console.log("forms shown:", log.length);
   fire("entityDie", { deadEntity: kit, damageSource: { cause: "entityAttack", damagingEntity: t } }); kit.isValid = false;
   const has = (id) => t.items.some((i) => i?.typeId === id);
   assert(has("ponce:kitsune_mask") && td.yokai.kitsune === 1 && td.col >= col0 + 300, "Kasumi's first defeat gives the Kitsune Mask (and Col)");
+  assert(Y.TUNING.soulChance === 0.15, "the three yokai drop a Yokai Soul 15% of the time");
   assert(!alive("ponce:kitsune_illusion").length, "her illusions fade with her");
   assert(Q.questStatus(t, QUESTS_BY_ID.fox_spirit) === "ready", "\"The Fox's Game\" is ready to turn in");
 
@@ -2142,7 +2149,10 @@ console.log("forms shown:", log.length);
   t.location = { x: C.x + 0.5, y: STORIES[6].y + 1, z: C.z + 2.5 };
   system.tick(Y.TUNING.spinWindup + 4);
   assert(t.health.currentValue <= 20 - Y.TUNING.spinDamage + 0.01, "his shell spin batters anyone it reaches");
+  const realRandom5 = Math.random; Math.random = () => 0.1; // a lucky kill: the soul drops
   fire("entityDie", { deadEntity: kap, damageSource: { cause: "entityAttack", damagingEntity: t } }); kap.isValid = false;
+  Math.random = realRandom5;
+  assert(has("ponce:yokai_soul") && t.msgs.some((m) => m.includes("Yokai Soul")), "a Yokai Soul lingers where Mizuchi fell");
   assert(has("ponce:kappa_cuirass") && td.yokai.kappa === 1, "Mizuchi's first defeat gives the Kappa Shell Cuirass");
 
   // ---- Hayate the Tengu ----

@@ -228,6 +228,38 @@ def main():
                                                        destroy=2, map_color="#C86E3C", menu="items"))
     sounds["ponce:cooking_pot"] = {"sound": "metal"}
     lang.append("tile.ponce:cooking_pot.name=Cooking Pot")
+
+    # Infusion Table: infuses unique armor (the Yokai Regalia), powered by a Yokai Soul
+    def table_side(img):
+        for y in range(16):
+            for x in range(16):
+                img.putpixel((x, y), (66, 43, 20, 255) if y < 3 else (52, 34, 18, 255) if x in (0, 15) or y == 15 else (88, 58, 30, 255))
+        for x in range(3, 13):  # a paper-lantern band glowing on the apron
+            img.putpixel((x, 7), (240, 200, 120, 255))
+            img.putpixel((x, 8), (230, 170, 90, 255))
+
+    def table_top(img):
+        for y in range(16):
+            for x in range(16):
+                img.putpixel((x, y), (60, 40, 20, 255))
+        for y in range(3, 13):  # a white silk cloth with a red-and-blue spirit circle
+            for x in range(3, 13):
+                img.putpixel((x, y), (236, 232, 226, 255))
+        for a in range(32):
+            import math
+            px, py = 7.5 + math.cos(a / 32 * 6.283) * 4, 7.5 + math.sin(a / 32 * 6.283) * 4
+            img.putpixel((int(round(px)), int(round(py))), (200, 40, 50, 255) if a % 2 else (120, 200, 255, 255))
+    terrain["ponce_infusion_side"] = {"textures": tex("infusion_table_side", table_side)}
+    terrain["ponce_infusion_top"] = {"textures": tex("infusion_table_top", table_top)}
+    write_json(f"{BP}/blocks/infusion_table.json", block("ponce:infusion_table", "ponce_infusion_side", "ponce_infusion_top",
+                                                          destroy=3, map_color="#58381E", menu="items"))
+    sounds["ponce:infusion_table"] = {"sound": "wood"}
+    lang.append("tile.ponce:infusion_table.name=Infusion Table")
+    write_json(f"{BP}/recipes/jobs/infusion_table.json", {"format_version": "1.20.10", "minecraft:recipe_shaped": {
+        "description": {"identifier": "ponce:infusion_table"}, "tags": ["crafting_table"],
+        "pattern": [" S ", "TWT", "WWW"],
+        "key": {"S": {"item": "ponce:yokai_soul"}, "T": {"item": "ponce:tamahagane_ingot"}, "W": {"item": "minecraft:dark_oak_planks"}},
+        "unlock": [{"item": "ponce:yokai_soul"}], "result": {"item": "ponce:infusion_table"}}})
     write_json(f"{BP}/recipes/jobs/cooking_pot.json", {"format_version": "1.20.10", "minecraft:recipe_shaped": {
         "description": {"identifier": "ponce:cooking_pot"}, "tags": ["crafting_table"],
         "pattern": ["C C", "CFC", "CCC"],

@@ -44,6 +44,14 @@
       "side": "ponce_pot_side"
     }
   },
+  "ponce:infusion_table": {
+    "sound": "wood",
+    "textures": {
+      "up": "ponce_infusion_top",
+      "down": "ponce_infusion_side",
+      "side": "ponce_infusion_side"
+    }
+  },
   "ponce:stair_gate": {
     "sound": "glass",
     "textures": "ponce_stair_gate"

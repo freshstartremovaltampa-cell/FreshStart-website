@@ -121,7 +121,7 @@ const BLOCKS = {
   soul_lantern: ["minecraft:soul_lantern", "minecraft:lantern"], gravel: ["minecraft:gravel"], bamboo: ["minecraft:bamboo"],
   cherry_log: ["minecraft:cherry_log", "minecraft:oak_log"], cherry_leaves: ["minecraft:cherry_leaves", "minecraft:oak_leaves"],
   pink_petals: ["minecraft:pink_petals", "minecraft:poppy", "minecraft:red_flower"],
-  tamahagane_node: ["ponce:tamahagane_node"],
+  tamahagane_node: ["ponce:tamahagane_node"], infusion_table: ["ponce:infusion_table"],
 };
 const LEAVES = new Set(["oak_leaves", "birch_leaves", "spruce_leaves", "mangrove_leaves", "cherry_leaves"]);
 const resolved = new Map();

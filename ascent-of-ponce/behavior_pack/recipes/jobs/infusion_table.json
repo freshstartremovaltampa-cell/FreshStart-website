@@ -1,0 +1,35 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "ponce:infusion_table"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " S ",
+      "TWT",
+      "WWW"
+    ],
+    "key": {
+      "S": {
+        "item": "ponce:yokai_soul"
+      },
+      "T": {
+        "item": "ponce:tamahagane_ingot"
+      },
+      "W": {
+        "item": "minecraft:dark_oak_planks"
+      }
+    },
+    "unlock": [
+      {
+        "item": "ponce:yokai_soul"
+      }
+    ],
+    "result": {
+      "item": "ponce:infusion_table"
+    }
+  }
+}
