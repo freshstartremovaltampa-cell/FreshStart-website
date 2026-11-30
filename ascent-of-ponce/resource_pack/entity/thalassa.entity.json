@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ponce:thalassa",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/thalassa"
+      },
+      "geometry": {
+        "default": "geometry.ponce.thalassa"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "animations": {
+        "idle": "animation.ponce.thalassa.idle",
+        "rear": "animation.ponce.thalassa.rear",
+        "dive": "animation.ponce.thalassa.dive",
+        "roar": "animation.ponce.thalassa.roar",
+        "bite": "animation.ponce.thalassa.bite",
+        "pose": "controller.animation.ponce.thalassa",
+        "look_at_target": "animation.common.look_at_target"
+      },
+      "scripts": {
+        "animate": [
+          "idle",
+          "pose"
+        ]
+      },
+      "spawn_egg": {
+        "base_color": "#1E6E78",
+        "overlay_color": "#3CC8BE"
+      }
+    }
+  }
+}

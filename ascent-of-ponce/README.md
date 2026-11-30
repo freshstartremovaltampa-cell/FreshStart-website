@@ -549,9 +549,46 @@ Lv 40, 4800 HP, a giant red scorpion. The toughest guardian yet, built around de
 - **Below 50%** it calls **three Sand Vipers**. **Enrage** (below 25%): faster, hits for 21, strikes more often, wider venom pools.
 - **Rewards**: Floor 7 cleared (opening its Stair Gate), +900 Col, 4200 EXP and +30 mastery to the killer, plus the **Tyrant's Stinger**, Chitin Plates, Viper Venom and raw Tamahagane.
 
+## Floor 8: the Shining Lake (Lake Castle)
+Reached through the Scorpion's Hollow's gate. Recommended level: about 40-46.
+- **The lake**: a giant lake fills most of the floor, ringed by sandy beaches and wooded hills (with ore outcrops).
+- **The White Castle** (the town), on a rocky islet in the middle of the lake:
+  - curtain walls with a wall walk, four round corner towers and a gatehouse, all white with conical blue roofs and gold spires
+  - a keep with a great tower rising from its heart
+  - a courtyard with a fountain, market stalls, Bram's forge and Pip's pot
+  - **Sir Aldric, the Lake Knight**: the new quest giver, in the keep's hall
+- **The White Bridge**: a long arched bridge runs south from the castle gate to the shore.
+- **The ferry**: Old Tam, the Ferryman, waits on the castle's north dock and rows you to the dungeon isle ("Take the ferry"). Mira, the Boatwright, rows you back. Both sell boats if you'd rather row yourself.
+- **The dungeon isle**: a ruined white chapel, with a spiral stair going down.
+  - **The Drowned Halls**: nine rooms of mossy stone and prismarine joined by corridors, some flooded, lit by sea lanterns, with ore in the walls. Drowned Knights and Nixies haunt them.
+  - Another spiral stair leads down to **the Serpent's Grotto**, a domed cavern with five pools and four raised platforms. No creatures spawn there.
+- **Creatures**:
+
+  | Creature | Lv | Notes | Drops |
+  |---|---|---|---|
+  | Lake Eel | 40 | swims in the lake; its bite shocks (heavy slowness) | Eel Skin, Eel Spark, cod |
+  | Kelpie | 41 | a water horse on the shores and in the shallows; its kick drags you toward it | Kelpie Mane, kelp |
+  | Nixie | 42 | flies over the water, mostly at night; its touch weakens you | Nixie Tear |
+  | Drowned Knight | 43 | 180 HP, on the shores and in the Drowned Halls; its shield halves blows from the front, so flank it | Drowned Plate, raw Stormsteel |
+
+- **New infusions**: Eel Skin, Eel Spark, Kelpie Mane, Nixie Tear, Drowned Plate, Serpent Scale and the guardian's **Serpent's Fang** (the strongest yet). As armor infusions, Kelpie Mane and Nixie Tear add a chance to evade.
+- **New meal: Lakeshore Skewer** (Cooking 30: 2 salmon and a stick, grilled): +4 AGI, +3 DEX, and it halves the Lake Serpent's water jets and tidal surge.
+- **Quests** (Sir Aldric): seven, from eel and kelpie hunts to "My Drowned Brothers" in the halls. The Elite quest "The Serpent Below" gives a **Masterwork Tier IV** weapon with the Serpent's Fang, Eel Spark and Nixie Tear. Plus a repeatable Lake Patrol.
+
+### Floor 8 guardian: Thalassa, the Lake Serpent
+Lv 46, 5600 HP, a great sea serpent that never leaves the water. Summon it with a **Tidal Conch** inside the Serpent's Grotto. You can craft one from nixie tears, eel sparks and skins, a kelpie mane and a drowned plate, or buy it from Sir Aldric for 1200 Col.
+- It rises out of one of the **five pools** and fights from there. Melee it from the pool's edge.
+- **Bite**: get close in front of it and it rears back (0.7 s), then lunges: 15 damage.
+- **Water Jet**: it draws its head back (1.25 s) while a line of bubbles marks the jet's path, then spits: 12 damage, a hard shove down the line and slowness. Step sideways.
+- **Dive**: it sinks out of sight (untouchable) and resurfaces in a different pool 2 s later.
+- **Tidal Surge** (below 75%): it roars ("climb onto a platform!", 2.5 s), and a wave sweeps the Grotto floor: 14 damage and a shove for anyone not up on one of the four raised platforms.
+- A **Lakeshore Skewer** halves the jet's and the wave's damage.
+- **Below 50%** it calls two Lake Eels into the pools. **Enrage** (below 25%): faster jets and dives, harder bites.
+- **Rewards**: Floor 8 cleared (opening the Grotto's Stair Gate), +1100 Col, 5200 EXP and +34 mastery to the killer, plus the **Serpent's Fang**, Serpent Scales, an Eel Spark and Tamahagane ingots.
+
 ## Roadmap
-5. Floors (part 8):
-   - Floor 8 and beyond
+5. Floors (part 9):
+   - Floor 9 and beyond
    - hydra-kind return as regular floor mobs around Floor 15
 
 ## Layout
@@ -586,6 +623,8 @@ behavior_pack/
     floor4_gen.js     Floor 4 layout: frozen peaks, Frosthollow, the Frozen Cirque (pure code)
     frostgiant.js     Floor 4 guardian fight (Chill, braziers, icicles, breath)
     floor7_gen.js     Floor 7 layout: the badlands, mesas, Dustwell, the oasis, the fossil, the Scorpion's Hollow (pure code)
+    floor8_gen.js     Floor 8 layout: the lake, the White Castle, the bridge, the dungeon isle, the Drowned Halls and the Serpent's Grotto (pure code)
+    thalassa.js       Floor 8 guardian fight (pools, bite, water jet, dive, tidal surge)
     scorpion.js       Floor 7 guardian fight (carapace, tail strike, venom and springs, claws, burrow)
     floor5_gen.js     Floor 5 layout: the ten-story palace, its mazes and halls, the gardens (pure code)
     floor6_gen.js     Floor 6 layout: Hearthvale's town, cottages, fields, Deep Mine, fishery, keep (pure code)
@@ -609,6 +648,7 @@ tools/gen_floor4_mobs.py  generates the Floor 4 creatures, the Frost Giant, drop
 tools/gen_displays.py     generates the work displays shown on the forge and pot while you work
 tools/gen_floor5_mobs.py  generates the Floor 5 yokai, the four bosses and the Yokai Regalia armor
 tools/gen_floor7_mobs.py  generates the Floor 7 creatures, Venomaw and the Scorpion Idol
+tools/gen_floor8_mobs.py  generates the Floor 8 creatures, Thalassa and the Tidal Conch
 tools/gen_armor.py        generates the forged armor sets (items, worn textures, icons, armor_data.js)
 tools/preview_floor.mjs   renders a floor's data from the real generator for previews
 tests/                run ./tests/run.sh (needs Node) to simulate gameplay against mock APIs

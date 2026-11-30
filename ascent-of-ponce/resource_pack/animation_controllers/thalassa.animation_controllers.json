@@ -1,0 +1,66 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.ponce.thalassa": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "transitions": [
+            {
+              "rear": "query.property('ponce:pose') == 1"
+            },
+            {
+              "dive": "query.property('ponce:pose') == 2"
+            },
+            {
+              "roar": "query.property('ponce:pose') == 3"
+            },
+            {
+              "bite": "query.property('ponce:pose') == 4"
+            }
+          ]
+        },
+        "rear": {
+          "animations": [
+            "rear"
+          ],
+          "transitions": [
+            {
+              "idle": "query.property('ponce:pose') != 1"
+            }
+          ]
+        },
+        "dive": {
+          "animations": [
+            "dive"
+          ],
+          "transitions": [
+            {
+              "idle": "query.property('ponce:pose') != 2"
+            }
+          ]
+        },
+        "roar": {
+          "animations": [
+            "roar"
+          ],
+          "transitions": [
+            {
+              "idle": "query.property('ponce:pose') != 3"
+            }
+          ]
+        },
+        "bite": {
+          "animations": [
+            "bite"
+          ],
+          "transitions": [
+            {
+              "idle": "query.property('ponce:pose') != 4"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

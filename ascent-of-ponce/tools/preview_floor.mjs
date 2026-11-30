@@ -35,6 +35,8 @@ const COLORS = {
   chiseled_sandstone: [206, 190, 140], terracotta: [152, 94, 68], orange_terracotta: [162, 84, 38], red_terracotta: [143, 61, 47],
   yellow_terracotta: [186, 133, 35], white_terracotta: [210, 178, 161], brown_terracotta: [77, 51, 36], light_gray_terracotta: [135, 107, 98],
   cactus: [80, 130, 50], dead_bush: [140, 100, 50], bone_block: [228, 224, 206], jungle_log: [88, 68, 36], jungle_leaves: [60, 140, 40],
+  quartz_block: [236, 230, 222], quartz_bricks: [230, 224, 214], blue_concrete: [44, 46, 143], light_blue_concrete: [36, 137, 199],
+  sea_lantern: [200, 230, 225], prismarine: [99, 156, 151], prismarine_bricks: [99, 171, 158], dark_prismarine: [51, 91, 75], cobweb: [230, 230, 230],
   acacia_log: [104, 98, 90], acacia_planks: [168, 90, 50], acacia_fence: [168, 90, 50], orange_wool: [240, 118, 20],
 };
 for (const d of "nsew") { COLORS[`bed_head_${d}`] = [200, 40, 40]; COLORS[`bed_foot_${d}`] = [220, 220, 220]; }
@@ -71,12 +73,15 @@ fs.writeFileSync(`${out}/floor${n}_map.json`, JSON.stringify({ size, map }));
 // Town and arena blocks (above ground only, so the renders stay light)
 const views = [["town", C.x, C.z, Math.max(56, (F.townRadius ?? 50) + 6)], ["arena", g.ARENA.x, g.ARENA.z, 34]];
 if (g.MINE_INFO) views.push(["mine", g.MINE_INFO.x, g.MINE_INFO.z, g.MINE_INFO.r + 16]);
-for (const [name, cx, cz, r] of views) {
+if (g.ISLE) views.push(["isle", g.ISLE.x, g.ISLE.z, g.ISLE.r + 10]);
+if (g.CAVE_Y !== undefined) views.push(["grotto", g.ARENA.x, g.ARENA.z, g.ARENA.radius + 1, g.CAVE_Y - 2, g.CAVE_Y + 8]); // a cut-away
+if (g.HALL_Y !== undefined) views.push(["halls", g.ISLE.x, g.ISLE.z, 22, g.HALL_Y - 1, g.HALL_Y + 4]);
+for (const [name, cx, cz, r, yMin, yMax] of views) {
   const list = [];
   for (const [k, v] of blocks) {
     const [x, y, z] = k.split(",").map(Number);
-    if (Math.hypot(x - cx, z - cz) > r || y < F.base - 2) continue;
-    list.push([x - cx, y - F.base, z - cz, ...(COLORS[v] ?? [255, 0, 255])]);
+    if (Math.hypot(x - cx, z - cz) > r || y < (yMin ?? F.base - 2) || (yMax !== undefined && y > yMax)) continue;
+    list.push([x - cx, y - (yMin ?? F.base), z - cz, ...(COLORS[v] ?? [255, 0, 255])]);
   }
   fs.writeFileSync(`${out}/floor${n}_${name}.json`, JSON.stringify(list));
 }

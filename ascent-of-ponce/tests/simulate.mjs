@@ -2645,7 +2645,203 @@ console.log("forms shown:", log.length);
   assert(td.highestFloor === 8 && td.col >= col0 + SC.TUNING.col, "Floor 7 cleared: +900 Col and the gate opens");
   assert(dim.entities.filter((e) => e.isValid && e.tagList?.includes("ponce_tyrant_viper")).length === 0 && SC.venom.size === 0, "its vipers leave and the venom fades");
   assert(Q.questStatus(t, QUESTS_BY_ID.sand_tyrant) === "ready", "\"The Sand Tyrant\" is ready to turn in");
-  assert(floors.useStairGate(t, 7) === "open" && t.msgs.some((m) => m.includes("Floor 8 is still being built")), "the Hollow's gate opens (Floor 8 comes next)");
+  const g8a = await import("../behavior_pack/scripts/floor8_gen.js");
+  assert(floors.useStairGate(t, 7) === "travel" && Math.abs(t.teleportedTo.x - g8a.ARRIVAL.x) < 1, "the Hollow's gate leads up to Floor 8");
   const reward = Q.makeRewardWeapon({ kind: "masterwork_t4", infusions: ["ponce:tyrant_stinger", "ponce:jackal_fang", "ponce:vulture_feather"] }, "katana");
   assert(reward.nameTag.includes("+3"), "the Elite quest gives a Masterwork Tier IV weapon with the Tyrant's Stinger");
+}
+
+// ================= Floor 8: the Shining Lake and Thalassa =================
+{
+  const g8 = await import("../behavior_pack/scripts/floor8_gen.js");
+  const floors = await import("../behavior_pack/scripts/floors.js");
+  const TH = await import("../behavior_pack/scripts/thalassa.js");
+  const Q = await import("../behavior_pack/scripts/quests.js");
+  const { QUESTS_BY_ID } = await import("../behavior_pack/scripts/quests_data.js");
+  const { KNIGHT_SHIELD } = await import("../behavior_pack/scripts/mobs.js");
+  const { FLOOR, ARENA, GATE, ARRIVAL, POOLS, PILLARS, ISLE, FERRY, CAVE_Y, HALL_Y, WATER } = g8;
+  const C = FLOOR.center;
+  const typeAt = (x, y, z) => dim.blocks.get(`${x},${y},${z}`)?.typeId;
+  const HP = 5600;
+  const flush = () => new Promise((r) => setTimeout(r, 5));
+  dim.blocks.clear();
+  dim.allLoaded = true;
+  dim.factory = (id, loc) => { const e = makeEntity(id, id === "ponce:thalassa" ? HP : 90); e.location = { ...loc }; e.remove = () => { e.isValid = false; }; return e; };
+
+  // ---- Generator ----
+  let total = 0, outside = 0, wet = 0, n = 0;
+  for (let cx = g8.CHUNK_BOUNDS.min.x; cx <= g8.CHUNK_BOUNDS.max.x; cx++) for (let cz = g8.CHUNK_BOUNDS.min.z; cz <= g8.CHUNK_BOUNDS.max.z; cz++) {
+    if (!g8.chunkHasIsland(cx, cz)) continue;
+    for (const op of g8.chunkOps(cx, cz)) { total++; if ((op[2] >> 4) !== cx || ((op[0] === "f" ? op[5] : op[4]) >> 4) !== cz) outside++; }
+  }
+  for (let i = 0; i < 4000; i++) {
+    const a = Math.random() * Math.PI * 2, r = Math.random() * 270;
+    const x = Math.floor(C.x + Math.cos(a) * r), z = Math.floor(C.z + Math.sin(a) * r);
+    if (!g8.onIsland(x, z)) continue;
+    n++; if (g8.isWater(x, z)) wet++;
+  }
+  assert(total > 300000 && outside === 0, `shining lake generator: ${total} block ops, all inside their chunks`);
+  assert(wet / n > 0.4, `a giant lake: ${(100 * wet / n).toFixed(0)}% of the floor is water`);
+  assert(g8.inTown(C.x, C.z) && !g8.isWater(C.x, C.z) && g8.isWater(C.x, C.z - 80) && g8.isWater(ISLE.x, ISLE.z + ISLE.r + 10) && !g8.isWater(ISLE.x, ISLE.z),
+    "the castle and the dungeon isle stand in the lake, with water between them");
+  const castleOps = [];
+  for (let cx = (C.x - 40) >> 4; cx <= (C.x + 40) >> 4; cx++) for (let cz = (C.z - 40) >> 4; cz <= (C.z + 40) >> 4; cz++) castleOps.push(...g8.chunkOps(cx, cz));
+  const tall = castleOps.filter((o) => o[0] === "s" && o[1] === "gold_block").length;
+  assert(castleOps.filter((o) => o[1] === "quartz_block").length > 2000 && castleOps.some((o) => o[1] === "blue_concrete") && tall >= 7,
+    `a white castle with blue-roofed towers (${tall} spires)`);
+  let bridged = true;
+  for (let z = C.z + 30; z < C.z + 120; z += 5) if (!castleOps.concat(g8.chunkOps(C.x >> 4, z >> 4)).some((o) => o[0] === "s" && o[2] === C.x && o[4] === z && o[3] === FLOOR.base + 5)) bridged = false;
+  assert(bridged, "a white bridge runs south from the castle gate across the lake");
+
+  // ---- Getting there; the castle ----
+  const t = makePlayer("Lake Wanderer"); world.players.push(t);
+  Object.assign(t, { dimension: dim, location: { x: 0, y: 64, z: 0 }, isSneaking: false, getGameMode: () => "Survival", isOnGround: true });
+  fire("playerSpawn", { player: t, initialSpawn: true });
+  const td = getDataFor(t); td.starter = "ponce:wayfarers_sword";
+  system.tick(20);
+  td.highestFloor = 7;
+  assert(Q.questStatus(t, QUESTS_BY_ID.eel_trouble) === "locked", "Floor 8 quests are locked until you reach Floor 8");
+  td.highestFloor = 8;
+  floors.travelToFloor(t, 8);
+  t.location = { ...ARRIVAL };
+  system.tick(600);
+  const npcs = dim.entities.filter((e) => e.isValid && e.typeId.startsWith("ponce:npc_") && g8.isOnFloor(e.location));
+  assert(["knight", "smith", "cook", "merchant"].every((k) => npcs.some((e) => e.typeId === `ponce:npc_${k}`)),
+    "Sir Aldric, Bram, Pip and Wren are in the castle");
+  assert(/Ferry/.test(floors.mapText(t)) && /Grotto/.test(floors.mapText(t)), "the map shows the ferry and the dungeon");
+
+  // ---- The ferry ----
+  t.location = { ...FERRY.castle };
+  system.tick(400);
+  assert(dim.entities.some((e) => e.isValid && e.typeId === "ponce:npc_ferryman" && Math.hypot(e.location.x - FERRY.castle.x, e.location.z - FERRY.castle.z) < 6),
+    "Old Tam the Ferryman waits on the castle's north dock");
+  assert(floors.takeFerry(t) === "isle" && Math.abs(t.teleportedTo.z - FERRY.isle.z) < 1, "the Ferryman rows you to the dungeon isle");
+  t.location = { ...FERRY.isle };
+  assert(floors.takeFerry(t) === "castle" && Math.abs(t.teleportedTo.z - FERRY.castle.z) < 1, "...and the Boatwright rows you back");
+  globalThis.nextFormResponse = [{ canceled: false, selection: 0 }];
+  t.location = { ...FERRY.castle }; t.teleportedTo = undefined;
+  await Q.openNpc(t, "ponce:npc_ferryman"); await flush();
+  assert(t.teleportedTo && Math.abs(t.teleportedTo.z - FERRY.isle.z) < 1, "\"Take the ferry\" is the Ferryman's first option");
+
+  // ---- Lake creatures ----
+  t.location = { x: C.x + 0.5, y: WATER + 1, z: C.z + 150.5 };
+  system.tick(400);
+  world.timeOfDay = 18000; system.tick(40 * 12); world.timeOfDay = 6000; system.tick(40 * 12);
+  const f8mobs = dim.entities.filter((e) => e.isValid && e.families?.includes("ponce_mob") && g8.isOnFloor(e.location));
+  const kinds = new Set(f8mobs.map((e) => e.typeId));
+  assert(f8mobs.length >= 4 && kinds.has("ponce:lake_eel") && [...kinds].every((k) => ["ponce:lake_eel", "ponce:kelpie", "ponce:nixie", "ponce:drowned_knight"].includes(k)),
+    "lake creatures spawn on Floor 8, eels in the water: " + [...kinds].join(", "));
+  for (const e of f8mobs) e.isValid = false;
+  const knight = makeEntity("ponce:drowned_knight", 180);
+  knight.location = { x: t.location.x, y: t.location.y, z: t.location.z + 2 }; knight.view = { x: 0, y: 0, z: -1 };
+  knight.health.currentValue = 170;
+  fire("entityHurt", { hurtEntity: knight, damage: 10, damageSource: { cause: "entityAttack", damagingEntity: t } });
+  assert(Math.abs(knight.health.currentValue - (180 - 10 * KNIGHT_SHIELD)) < 0.01, "a Drowned Knight's shield halves a blow from the front");
+  knight.view = { x: 0, y: 0, z: 1 }; knight.health.currentValue = 170;
+  fire("entityHurt", { hurtEntity: knight, damage: 10, damageSource: { cause: "entityAttack", damagingEntity: t } });
+  assert(knight.health.currentValue === 170, "...but not from behind");
+
+  // ---- The dungeon ----
+  t.location = { x: ISLE.x + 0.5, y: FLOOR.base + 6, z: ISLE.z + 8.5 };
+  system.tick(600);
+  assert(typeAt(ISLE.x + 1, HALL_Y + 4, ISLE.z - 1) !== undefined, "(the isle gets built)");
+  // walk the spiral: every step down from the chapel to the halls, then to the Grotto, is one block
+  for (const [cx, cz, top, bottom] of [[ISLE.x, ISLE.z, FLOOR.base + 5, HALL_Y], [ISLE.x + 13, ISLE.z + 13, HALL_Y, CAVE_Y]]) {
+    const RING = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
+    let ok = true;
+    for (let k = 1; k < top - bottom; k++) {
+      const [dx, dz] = RING[k % 8];
+      if (typeAt(cx + dx, top - k, cz + dz) !== "minecraft:quartz_bricks" || typeAt(cx + dx, top - k + 1, cz + dz) !== "minecraft:air") ok = false;
+    }
+    if (!ok) assert(false, `the spiral stair at ${cx},${cz} is walkable`);
+  }
+  assert(true, "spiral stairs lead from the chapel down to the Drowned Halls and on to the Grotto");
+  assert(g8.storyAt({ x: ISLE.x + 13, y: HALL_Y + 1, z: ISLE.z }) === 0 && g8.storyAt({ x: ISLE.x, y: CAVE_Y + 1, z: ISLE.z + 5 }) === 1 && g8.storyAt({ x: ISLE.x, y: FLOOR.base + 6, z: ISLE.z }) === undefined,
+    "the dungeon has two levels: the Drowned Halls and the Serpent's Grotto");
+  t.location = { x: ISLE.x - 12.5, y: HALL_Y + 1, z: ISLE.z + 0.5 };
+  for (let i = 0; i < 20; i++) system.tick(40);
+  const inside = dim.entities.filter((e) => e.isValid && e.families?.includes("ponce_mob") && g8.storyAt(e.location) === 0);
+  assert(inside.length > 0 && inside.every((e) => ["ponce:drowned_knight", "ponce:nixie"].includes(e.typeId)), `Drowned Knights haunt the halls (${inside.length})`);
+  for (const e of inside) e.isValid = false;
+  t.location = { x: ISLE.x + 0.5, y: CAVE_Y + 1, z: ISLE.z + 6.5 };
+  for (let i = 0; i < 20; i++) system.tick(40);
+  assert(dim.entities.filter((e) => e.isValid && e.families?.includes("ponce_mob") && g8.storyAt(e.location) === 1).length === 0, "...but nothing spawns in the Serpent's Grotto");
+  assert(typeAt(GATE.x, GATE.y, GATE.z) === "ponce:stair_gate", "the Grotto has its Stair Gate");
+  assert(POOLS.length === 5 && POOLS.every((p) => typeAt(p.x, CAVE_Y, p.z) === "minecraft:water"), "five pools in the Grotto");
+  assert(PILLARS.every((p) => typeAt(p.x, p.top, p.z) !== undefined && typeAt(p.x, p.top + 1, p.z) === "minecraft:air"), "four raised platforms above the tide");
+
+  // ---- Thalassa ----
+  const conch = new ItemStack("ponce:tidal_conch");
+  t.items[0] = conch;
+  t.location = { x: C.x + 0.5, y: FLOOR.base + 6, z: C.z + 0.5 };
+  fire("itemUse", { source: t, itemStack: conch });
+  assert(t.items[0] === conch && t.msgs.some((m) => m.includes("Serpent's Grotto")), "outside the Grotto the conch does nothing and points the way");
+  t.location = { x: ARENA.x + 0.5, y: CAVE_Y + 1, z: ARENA.z + 6.5 };
+  fire("itemUse", { source: t, itemStack: conch });
+  const boss = dim.entities.find((e) => e.isValid && e.typeId === "ponce:thalassa");
+  assert(boss && t.items[0] === undefined && Math.hypot(boss.location.x - POOLS[0].x - 0.5, boss.location.z - POOLS[0].z - 0.5) < 1, "the Tidal Conch calls Thalassa up from the center pool");
+  system.tick(1);
+  const st = TH.serpentState.get(boss.id);
+  const far = () => system.currentTick + 100000;
+  st.nextBite = far(); st.nextJet = far(); st.nextDive = far();
+
+  // Water Jet: a marked line; standing in it hurts and shoves, stepping aside dodges
+  t.location = { x: boss.location.x, y: CAVE_Y + 1, z: boss.location.z + 9 }; t.health.currentValue = 20;
+  st.nextJet = 0; let warned = false, reared = false;
+  for (let i = 0; i < TH.TUNING.jetWindup + 2; i++) { system.tick(1); if ((t.actionBar ?? "").includes("jet")) warned = true; if (boss.props["ponce:pose"] === 1) reared = true; }
+  assert(warned && reared && t.health.currentValue <= 20 - TH.TUNING.jetDamage + 0.01 && t.knocked && t.effects.slowness, "Water Jet: it rears back, then the jet hits and shoves you down the line");
+  st.nextJet = 0; t.health.currentValue = 20; system.tick(1);
+  t.location = { x: t.location.x + 4, y: t.location.y, z: t.location.z };
+  system.tick(TH.TUNING.jetWindup + 2);
+  assert(t.health.currentValue === 20, "stepping sideways out of the line dodges the jet");
+  td.foodBuff = { name: "Lakeshore Skewer", stats: { agi: 4 }, until: world.getAbsoluteTime() + 100000 };
+  t.location = { x: boss.location.x, y: CAVE_Y + 1, z: boss.location.z + 9 };
+  st.nextJet = 0; system.tick(TH.TUNING.jetWindup + 2);
+  assert(Math.abs(t.health.currentValue - (20 - TH.TUNING.jetDamage / 2)) < 0.01, "a Lakeshore Skewer halves the jet's damage");
+  td.foodBuff = null; st.nextJet = far();
+
+  // Bite up close
+  t.location = { x: boss.location.x, y: CAVE_Y + 1, z: boss.location.z + 4 }; t.health.currentValue = 20;
+  boss.view = { x: 0, y: 0, z: 1 };
+  st.nextBite = 0; system.tick(TH.TUNING.biteWindup + 2);
+  assert(t.health.currentValue <= 20 - TH.TUNING.biteDamage + 0.01 && boss.props["ponce:pose"] === 4, "up close in front, it lunges and bites");
+  system.tick(12);
+  assert(boss.props["ponce:pose"] === 0, "...then settles back");
+  st.nextBite = far();
+
+  // Dive: untouchable, then it comes up in another pool
+  st.nextDive = 0; system.tick(2);
+  assert(TH.isSubmerged(boss) && boss.props["ponce:pose"] === 2 && boss.effects.resistance?.amplifier === 4, "it dives out of sight, untouchable");
+  system.tick(TH.TUNING.diveTicks + 2);
+  assert(!TH.isSubmerged(boss) && st.pool !== 0 && Math.hypot(boss.location.x - POOLS[st.pool].x - 0.5, boss.location.z - POOLS[st.pool].z - 0.5) < 1,
+    "...and resurfaces in a different pool");
+  st.nextDive = far();
+
+  // Tidal Surge below 75%: the floor gets swept, the platforms are safe
+  boss.health.currentValue = HP * 0.7; system.tick(2);
+  const pl = PILLARS[0];
+  const t2 = makePlayer("Platform Climber"); world.players.push(t2);
+  Object.assign(t2, { dimension: dim, location: { x: pl.x + 0.5, y: pl.top + 1, z: pl.z + 0.5 }, getGameMode: () => "Survival" });
+  fire("playerSpawn", { player: t2, initialSpawn: true }); getDataFor(t2).starter = "ponce:wayfarers_sword";
+  t.location = { x: ARENA.x + 6.5, y: CAVE_Y + 1, z: ARENA.z + 6.5 }; t.health.currentValue = 20; t2.health.currentValue = 20;
+  st.nextSurge = 0; let titled = false;
+  for (let i = 0; i < TH.TUNING.surgeWindup + 3; i++) { system.tick(1); if (t.msgs.some((x) => x.includes("Tidal Surge")) || (t.actionBar ?? "").includes("platform")) titled = true; }
+  assert(titled && t.health.currentValue <= 20 - TH.TUNING.surgeDamage + 0.01, "Tidal Surge: a warning to climb, then the wave sweeps the Grotto floor");
+  assert(t2.health.currentValue === 20, "...and passes under anyone up on a platform");
+  st.nextSurge = far();
+
+  // Eels, enrage, victory
+  boss.health.currentValue = HP * 0.49; system.tick(2);
+  assert(dim.entities.filter((e) => e.isValid && e.typeId === "ponce:lake_eel" && e.tagList.includes("ponce_serpent_eel")).length === 2, "below half health it calls two Lake Eels");
+  boss.health.currentValue = HP * 0.24; system.tick(2);
+  assert(boss.events.includes("ponce:enrage"), "enraged below 25%");
+  td.level = 42; td.quests.done.drowned_brothers = 1;
+  Q.accept(t, QUESTS_BY_ID.lake_serpent);
+  const col0 = td.col;
+  fire("entityDie", { deadEntity: boss, damageSource: { cause: "entityAttack", damagingEntity: t } });
+  boss.isValid = false;
+  assert(td.highestFloor === 9 && td.col >= col0 + TH.TUNING.col, "Floor 8 cleared: +1100 Col and the gate opens");
+  assert(dim.entities.filter((e) => e.isValid && e.tagList?.includes("ponce_serpent_eel")).length === 0, "its eels leave with it");
+  assert(Q.questStatus(t, QUESTS_BY_ID.lake_serpent) === "ready", "\"The Serpent Below\" is ready to turn in");
+  assert(floors.useStairGate(t, 8) === "open" && t.msgs.some((m) => m.includes("Floor 9 is still being built")), "the Grotto's gate opens (Floor 9 comes next)");
 }

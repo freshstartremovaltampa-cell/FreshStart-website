@@ -117,6 +117,14 @@ export const FOODS = {
       "vit": 3
     },
     "seconds": 300
+  },
+  "ponce:lakeshore_skewer": {
+    "name": "Lakeshore Skewer",
+    "stats": {
+      "agi": 4,
+      "dex": 3
+    },
+    "seconds": 300
   }
 };
 
@@ -270,6 +278,22 @@ export const COOK_RECIPES = [
       {
         "item": "minecraft:beetroot",
         "count": 2
+      }
+    ]
+  },
+  {
+    "result": "ponce:lakeshore_skewer",
+    "name": "Lakeshore Skewer",
+    "level": 30,
+    "xp": 100,
+    "ingredients": [
+      {
+        "item": "minecraft:salmon",
+        "count": 2
+      },
+      {
+        "item": "minecraft:stick",
+        "count": 1
       }
     ]
   }

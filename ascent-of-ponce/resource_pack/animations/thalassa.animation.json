@@ -1,0 +1,149 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.ponce.thalassa.idle": {
+      "loop": true,
+      "bones": {
+        "neck1": {
+          "rotation": [
+            0,
+            0,
+            "math.sin(query.anim_time * 60) * 4"
+          ]
+        },
+        "neck3": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 45) * 8",
+            0
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            "math.max(0, math.sin(query.anim_time * 90)) * 8",
+            0,
+            0
+          ]
+        },
+        "fin_l": {
+          "rotation": [
+            0,
+            0,
+            "math.sin(query.anim_time * 200) * 10"
+          ]
+        },
+        "fin_r": {
+          "rotation": [
+            0,
+            0,
+            "-math.sin(query.anim_time * 200) * 10"
+          ]
+        }
+      }
+    },
+    "animation.ponce.thalassa.rear": {
+      "loop": true,
+      "bones": {
+        "neck2": {
+          "rotation": [
+            -20,
+            0,
+            0
+          ]
+        },
+        "neck3": {
+          "rotation": [
+            -15,
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            -15,
+            0,
+            0
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            25,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.ponce.thalassa.dive": {
+      "loop": true,
+      "bones": {
+        "coil": {
+          "position": [
+            0,
+            -70,
+            0
+          ]
+        }
+      }
+    },
+    "animation.ponce.thalassa.roar": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "rotation": [
+            -45,
+            0,
+            0
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            35,
+            0,
+            0
+          ]
+        },
+        "neck2": {
+          "rotation": [
+            -10,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.ponce.thalassa.bite": {
+      "loop": true,
+      "bones": {
+        "neck2": {
+          "rotation": [
+            30,
+            0,
+            0
+          ]
+        },
+        "neck3": {
+          "rotation": [
+            25,
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            10,
+            0,
+            0
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            30,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

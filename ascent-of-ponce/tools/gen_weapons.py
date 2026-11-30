@@ -347,6 +347,14 @@ INFUSIONS = {
     "ponce:tortoise_shell": {"name": "Tortoise Shell", "cost": 2, "damage": 0.5, "durability": 0.6, "swing": 0.05},
     "ponce:chitin_plate": {"name": "Chitin Plate", "cost": 2, "damage": 1, "durability": 0.5},
     "ponce:tyrant_stinger": {"name": "Tyrant's Stinger", "cost": 1, "damage": 4.5, "crit": 0.06},
+    # Floor 8 drops (the Shining Lake)
+    "ponce:eel_skin": {"name": "Eel Skin Grip", "cost": 3, "durability": 0.35, "swing": -0.05},
+    "ponce:eel_spark": {"name": "Eel Spark", "cost": 1, "damage": 1.5, "crit": 0.08},
+    "ponce:kelpie_mane": {"name": "Kelpie Mane", "cost": 2, "swing": -0.15, "durability": 0.2},
+    "ponce:nixie_tear": {"name": "Nixie Tear", "cost": 2, "crit": 0.08, "swing": -0.05},
+    "ponce:drowned_plate": {"name": "Drowned Plate", "cost": 2, "damage": 1, "durability": 0.6},
+    "ponce:serpent_scale": {"name": "Serpent Scale", "cost": 2, "damage": 1.5, "durability": 0.5},
+    "ponce:serpent_fang": {"name": "Serpent's Fang", "cost": 1, "damage": 5, "crit": 0.07},
     # Relic-only (built into Hydra Relics, never forged). lifesteal = share of each hit's damage healed.
     "relic:hydras_eye": {"name": "Hydra's Eye", "relicOnly": True, "crit": 0.1},
     "relic:hydras_thirst": {"name": "Hydra's Thirst", "relicOnly": True, "lifesteal": 0.04},

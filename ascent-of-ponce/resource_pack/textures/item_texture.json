@@ -469,6 +469,33 @@
     },
     "ponce_sunfire_roast": {
       "textures": "textures/items/sunfire_roast"
+    },
+    "ponce_eel_skin": {
+      "textures": "textures/items/eel_skin"
+    },
+    "ponce_eel_spark": {
+      "textures": "textures/items/eel_spark"
+    },
+    "ponce_kelpie_mane": {
+      "textures": "textures/items/kelpie_mane"
+    },
+    "ponce_nixie_tear": {
+      "textures": "textures/items/nixie_tear"
+    },
+    "ponce_drowned_plate": {
+      "textures": "textures/items/drowned_plate"
+    },
+    "ponce_serpent_fang": {
+      "textures": "textures/items/serpent_fang"
+    },
+    "ponce_serpent_scale": {
+      "textures": "textures/items/serpent_scale"
+    },
+    "ponce_tidal_conch": {
+      "textures": "textures/items/tidal_conch"
+    },
+    "ponce_lakeshore_skewer": {
+      "textures": "textures/items/lakeshore_skewer"
     }
   }
 }

@@ -1,0 +1,31 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.ponce.nixie.flutter": {
+      "loop": true,
+      "bones": {
+        "wing_l": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 900) * 35",
+            0
+          ]
+        },
+        "wing_r": {
+          "rotation": [
+            0,
+            "-math.sin(query.anim_time * 900) * 35",
+            0
+          ]
+        },
+        "body": {
+          "position": [
+            0,
+            "math.sin(query.anim_time * 140) * 1.0",
+            0
+          ]
+        }
+      }
+    }
+  }
+}

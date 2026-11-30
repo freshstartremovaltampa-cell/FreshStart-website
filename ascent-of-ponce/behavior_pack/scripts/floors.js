@@ -11,6 +11,7 @@ import * as F4 from "./floor4_gen.js";
 import * as F5 from "./floor5_gen.js";
 import * as F6 from "./floor6_gen.js";
 import * as F7 from "./floor7_gen.js";
+import * as F8 from "./floor8_gen.js";
 import { directionText } from "./floor1_gen.js";
 import { NPCS } from "./quests_data.js";
 import { getData, markDirty } from "./data.js";
@@ -72,6 +73,15 @@ export const FLOORS = [
     spawn: {
       day: [["ponce:dust_jackal", 30, "land", 3], ["ponce:sand_viper", 30, "land"], ["ponce:mesa_tortoise", 15, "land"], ["ponce:carrion_vulture", 20, "air"]],
       night: [["ponce:dust_jackal", 40, "land", 3], ["ponce:sand_viper", 25, "land"], ["ponce:mesa_tortoise", 10, "land"], ["ponce:carrion_vulture", 10, "air"]],
+    },
+  },
+  {
+    gen: F8, fog: undefined,
+    spawn: {
+      day: [["ponce:lake_eel", 35, "water"], ["ponce:kelpie", 25, "any"], ["ponce:nixie", 15, "air"], ["ponce:drowned_knight", 15, "land"]],
+      night: [["ponce:lake_eel", 30, "water"], ["ponce:kelpie", 20, "any"], ["ponce:nixie", 25, "air"], ["ponce:drowned_knight", 25, "land"]],
+      // In the Drowned Halls under the dungeon isle (never the Serpent's Grotto)
+      inside: [["ponce:drowned_knight", 80], ["ponce:nixie", 20]],
     },
   },
 ];
@@ -150,6 +160,14 @@ const BLOCKS = {
   jungle_leaves: ["minecraft:jungle_leaves", "minecraft:oak_leaves"], acacia_log: ["minecraft:acacia_log", "minecraft:oak_log"],
   acacia_planks: ["minecraft:acacia_planks", "minecraft:oak_planks"], acacia_fence: ["minecraft:acacia_fence", "minecraft:oak_fence"],
   orange_wool: ["minecraft:orange_wool", "minecraft:wool"],
+  // Floor 8: the white castle and the drowned dungeon
+  quartz_block: ["minecraft:quartz_block"], quartz_bricks: ["minecraft:quartz_bricks", "minecraft:quartz_block"],
+  blue_concrete: ["minecraft:blue_concrete", "minecraft:blue_wool", "minecraft:wool"],
+  light_blue_concrete: ["minecraft:light_blue_concrete", "minecraft:light_blue_wool", "minecraft:wool"],
+  sea_lantern: ["minecraft:sea_lantern", "minecraft:glowstone"], prismarine: ["minecraft:prismarine"],
+  prismarine_bricks: ["minecraft:prismarine_bricks", { id: "minecraft:prismarine", states: { prismarine_block_type: "bricks" } }, "minecraft:prismarine"],
+  dark_prismarine: ["minecraft:dark_prismarine", { id: "minecraft:prismarine", states: { prismarine_block_type: "dark" } }, "minecraft:prismarine"],
+  cobweb: ["minecraft:web", "minecraft:cobweb"],
 };
 for (const c of ["orange", "red", "yellow", "white", "brown", "light_gray"])
   BLOCKS[`${c}_terracotta`] = [`minecraft:${c}_terracotta`, "minecraft:hardened_clay"];
@@ -384,6 +402,16 @@ export function travelHome(player) {
   return true;
 }
 
+/** Floor 8's ferry: from one dock to the other (the castle's north dock and the dungeon isle's south dock). */
+export function takeFerry(player) {
+  const here = player.location, { castle, isle } = F8.FERRY;
+  const to = Math.hypot(here.x - castle.x, here.z - castle.z) <= Math.hypot(here.x - isle.x, here.z - isle.z) ? isle : castle;
+  player.teleport({ x: to.x, y: to.y + 0.5, z: to.z }, { dimension: world.getDimension(DIM), facingLocation: to === isle ? F8.ISLE : F8.FLOOR.center });
+  player.onScreenDisplay.setTitle("§bThe Ferry", { subtitle: to === isle ? "§fto the dungeon isle" : "§fto the white castle", fadeInDuration: 5, stayDuration: 30, fadeOutDuration: 10 });
+  player.playSound("random.splash", { volume: 0.6 });
+  return to === isle ? "isle" : "castle";
+}
+
 export const travelToFloor1 = (player) => travelToFloor(player, 1);
 
 /** Floors this player has unlocked (Floor 1 always; Floor N once Floor N-1's guardian is beaten). */
@@ -517,6 +545,7 @@ export function mapText(player) {
   if (!f) return "§fYou are in the world below the tower.\n§7Use Travel to reach the floors you've unlocked.";
   const F = f.gen.FLOOR;
   const open = (getData(player).highestFloor ?? 1) > F.id;
+  if (f.gen.mapLines) return [...f.gen.mapLines(p, open), ...(f.gen.LANDMARKS ?? []).map((l) => `§b${l.name}§7: ${directionText(p, l)}`)].join("\n");
   if (F.intermission) {
     const h = homeOf(player);
     return [

@@ -48,6 +48,9 @@ FOODS = [
     # Floor 7: also slows Venomaw's venom (it builds half as fast while the buff lasts)
     ("sunfire_roast", "Sunfire Roast", 13, 0.9, {"str": 4, "vit": 3}, 300, 26, 90,
      [("minecraft:beef", 2), ("minecraft:beetroot", 2)], ((170, 60, 40), (230, 120, 50))),
+    # Floor 8: also halves the Lake Serpent's water jets and tidal surge
+    ("lakeshore_skewer", "Lakeshore Skewer", 12, 0.9, {"agi": 4, "dex": 3}, 300, 30, 100,
+     [("minecraft:salmon", 2), ("minecraft:stick", 1)], ((230, 120, 90), (160, 120, 80))),
 ]
 
 

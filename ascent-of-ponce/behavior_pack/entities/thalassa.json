@@ -1,0 +1,119 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "ponce:thalassa",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "properties": {
+        "ponce:pose": {
+          "type": "int",
+          "range": [
+            0,
+            4
+          ],
+          "default": 0,
+          "client_sync": true
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "serpent",
+          "monster",
+          "ponce_boss",
+          "ponce_mob",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 5600,
+        "max": 5600
+      },
+      "minecraft:attack": {
+        "damage": 16
+      },
+      "minecraft:collision_box": {
+        "width": 2.0,
+        "height": 4.0
+      },
+      "minecraft:movement": {
+        "value": 0.0
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": true
+      },
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0,
+        "breathes_water": true,
+        "breathes_air": true
+      },
+      "minecraft:nameable": {},
+      "minecraft:loot": {
+        "table": "loot_tables/entities/thalassa.json"
+      },
+      "minecraft:experience_reward": {
+        "on_death": "240"
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 8
+      },
+      "minecraft:scale": {
+        "value": 2.2
+      },
+      "minecraft:boss": {
+        "should_darken_sky": true,
+        "hud_range": 48
+      },
+      "minecraft:persistent": {},
+      "minecraft:knockback_resistance": {
+        "value": 1.0
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "suffocation",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "drowning",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:behavior.look_at_player": {
+        "priority": 4,
+        "look_distance": 40
+      }
+    },
+    "component_groups": {
+      "ponce:enraged": {
+        "minecraft:attack": {
+          "damage": 21
+        }
+      }
+    },
+    "events": {
+      "ponce:enrage": {
+        "add": {
+          "component_groups": [
+            "ponce:enraged"
+          ]
+        }
+      }
+    }
+  }
+}

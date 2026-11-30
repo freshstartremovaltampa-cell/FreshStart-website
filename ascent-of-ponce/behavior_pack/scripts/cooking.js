@@ -35,7 +35,7 @@ const ACTION_COOLDOWN = 6;
 
 /** How each dish is cooked. */
 export const METHODS = {
-  "ponce:boar_skewer": "grill",
+  "ponce:boar_skewer": "grill", "ponce:lakeshore_skewer": "grill",
   "ponce:hare_stew": "stew", "ponce:marsh_gumbo": "stew", "ponce:highland_stew": "stew", "ponce:warming_broth": "stew",
   "ponce:jelly_tart": "bake",
   "ponce:hearty_roast": "roast", "ponce:sunfire_roast": "roast",

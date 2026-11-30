@@ -1,0 +1,41 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "ponce:tidal_conch"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "TST",
+      "EKE",
+      " P "
+    ],
+    "key": {
+      "T": {
+        "item": "ponce:nixie_tear"
+      },
+      "S": {
+        "item": "ponce:eel_spark"
+      },
+      "E": {
+        "item": "ponce:eel_skin"
+      },
+      "K": {
+        "item": "ponce:kelpie_mane"
+      },
+      "P": {
+        "item": "ponce:drowned_plate"
+      }
+    },
+    "unlock": [
+      {
+        "item": "ponce:eel_skin"
+      }
+    ],
+    "result": {
+      "item": "ponce:tidal_conch"
+    }
+  }
+}

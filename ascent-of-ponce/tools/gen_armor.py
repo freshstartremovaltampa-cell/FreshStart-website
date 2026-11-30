@@ -34,7 +34,7 @@ METALS = [
 #   guard       share of every hit the piece takes off (on top of its armor points)
 #   thorns      share of a blow's damage reflected back at the attacker
 #   durability  the piece wears slower (a share of its wear is undone)
-#   evade       chance to slip a hit entirely (Spirit Veil only)
+#   evade       chance to slip a hit entirely (Spirit Veil, Kelpie Mane, Nixie Tear)
 # uniqueOnly: bound only into unique armor at the Infusion Table, never at the forge
 ARMOR_INFUSIONS = {
     # Floor 1
@@ -72,6 +72,13 @@ ARMOR_INFUSIONS = {
     "ponce:tortoise_shell": {"name": "Tortoise Shell", "cost": 2, "guard": 0.04, "durability": 0.3},
     "ponce:chitin_plate": {"name": "Chitin Plating", "cost": 2, "guard": 0.04, "durability": 0.4},
     "ponce:tyrant_stinger": {"name": "Tyrant's Stinger", "cost": 1, "guard": 0.03, "thorns": 0.18},
+    # Floor 8
+    "ponce:eel_skin": {"name": "Eel Skin Lining", "cost": 3, "guard": 0.01, "durability": 0.35},
+    "ponce:kelpie_mane": {"name": "Kelpie Mane", "cost": 2, "evade": 0.03},
+    "ponce:nixie_tear": {"name": "Nixie Tear", "cost": 2, "evade": 0.03, "guard": 0.01},
+    "ponce:drowned_plate": {"name": "Drowned Plate", "cost": 2, "guard": 0.05, "durability": 0.3},
+    "ponce:serpent_scale": {"name": "Serpent Scales", "cost": 2, "guard": 0.04, "durability": 0.5},
+    "ponce:serpent_fang": {"name": "Serpent's Fang", "cost": 1, "guard": 0.03, "thorns": 0.2},
     # The Yokai Soul: the Infusion Table's fuel, and an infusion of its own for unique armor
     "ponce:yokai_soul": {"name": "Spirit Veil", "cost": 1, "evade": 0.08, "guard": 0.02, "uniqueOnly": True},
 }

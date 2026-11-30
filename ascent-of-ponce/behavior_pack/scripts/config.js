@@ -135,6 +135,12 @@ export const MOBS = {
   "ponce:carrion_vulture": { name: "Carrion Vulture", level: 36, xp: 110 },
   "ponce:mesa_tortoise": { name: "Mesa Tortoise", level: 37, xp: 210 },
   "ponce:venomaw": { name: "Venomaw, the Sand Tyrant", level: 40, xp: 4200, mastery: 30, boss: true },
+  // Floor 8: the Shining Lake
+  "ponce:lake_eel": { name: "Lake Eel", level: 40, xp: 140 },
+  "ponce:kelpie": { name: "Kelpie", level: 41, xp: 160 },
+  "ponce:nixie": { name: "Nixie", level: 42, xp: 130 },
+  "ponce:drowned_knight": { name: "Drowned Knight", level: 43, xp: 220 },
+  "ponce:thalassa": { name: "Thalassa, the Lake Serpent", level: 46, xp: 5200, mastery: 34, boss: true },
 };
 
 // XP from kills. Anything not listed falls back to its max health.

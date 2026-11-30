@@ -47,6 +47,13 @@ NPCS = [
     # Floor 7, the Canyon Badlands
     ("npc_scout", "Rhea, the Dune Scout", ("#C8783C", "#F0DCA0"),
      {"hair": (40, 28, 22), "shirt": (200, 120, 60), "trim": (240, 220, 160), "pants": (130, 100, 70), "boots": (80, 56, 36), "eyes": (90, 60, 40), "skin": (190, 135, 100)}),
+    # Floor 8, the Shining Lake
+    ("npc_knight", "Sir Aldric, the Lake Knight", ("#E6E6E6", "#2850A0"),
+     {"hair": (200, 170, 100), "beard": (190, 160, 96), "shirt": (220, 224, 230), "trim": (40, 80, 160), "pants": (160, 166, 172), "boots": (90, 96, 104), "eyes": (60, 100, 160)}),
+    ("npc_ferryman", "Old Tam, the Ferryman", ("#3C5A6E", "#C8B48C"),
+     {"hair": (200, 200, 200), "beard": (210, 210, 210), "shirt": (60, 90, 110), "pants": (90, 80, 60), "boots": (50, 40, 30), "eyes": (70, 110, 140), "skin": (200, 150, 115)}),
+    ("npc_boatwright", "Mira, the Boatwright", ("#8C643C", "#78C8DC"),
+     {"hair": (110, 60, 30), "shirt": (120, 190, 210), "apron": (140, 100, 60), "pants": (80, 70, 60), "boots": (50, 40, 30), "eyes": (60, 120, 90)}),
 ]
 
 

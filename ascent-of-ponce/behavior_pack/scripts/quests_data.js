@@ -31,6 +31,7 @@ export const FLOOR2_MOBS = ["ponce:bog_frog", "ponce:will_o_wisp", "ponce:mire_s
 
 export const FLOOR3_MOBS = ["ponce:highland_bull", "ponce:rock_lizard", "ponce:wind_sprite", "ponce:crag_hawk"];
 export const FLOOR4_MOBS = ["ponce:frost_wolf", "ponce:glacier_beetle", "ponce:rime_troll", "ponce:ice_wraith"];
+export const FLOOR8_MOBS = ["ponce:lake_eel", "ponce:kelpie", "ponce:nixie", "ponce:drowned_knight"];
 export const FLOOR7_MOBS = ["ponce:dust_jackal", "ponce:sand_viper", "ponce:carrion_vulture", "ponce:mesa_tortoise"];
 export const FLOOR5_MOBS = ["ponce:kasa_obake", "ponce:chochin_obake", "ponce:kamaitachi", "ponce:tanuki"];
 
@@ -90,6 +91,18 @@ export const NPCS = {
   "ponce:npc_scout": {
     key: "scout", name: "Rhea, the Dune Scout",
     greeting: "Water first, then shade, then courage. Out here that's the order. The jackals run in packs, the vipers hide in the sand, and in the Hollow to the north the Sand Tyrant waits under the dunes.",
+  },
+  "ponce:npc_knight": {
+    key: "knight", name: "Sir Aldric, the Lake Knight",
+    greeting: "Welcome to the White Castle, climber. My order once held these waters. Now the Drowned Halls beneath the isle are full of my old brothers in arms, and beneath them the serpent sleeps.",
+  },
+  "ponce:npc_ferryman": {
+    key: "ferryman", name: "Old Tam, the Ferryman",
+    greeting: "Need to cross? I'll row you out to the isle and back as often as you like. Mind the eels. Or buy a boat and row yourself, if you're the independent sort.",
+  },
+  "ponce:npc_boatwright": {
+    key: "boatwright", name: "Mira, the Boatwright",
+    greeting: "Back from the halls already? Hop in, I'll row you to the castle. Or take a boat of mine; they float, mostly.",
   },
   "ponce:npc_fisher": {
     key: "fisher", name: "Nell, the Fisher",
@@ -394,6 +407,43 @@ export const QUESTS = [
     objectives: [{ type: "kill", target: FLOOR7_MOBS, count: 20, label: "Floor 7 creatures" }],
     rewards: { xp: 500, col: 220 } },
 
+  // ---------------- Sir Aldric: the Shining Lake (Floor 8) ----------------
+  { id: "eel_trouble", giver: "knight", difficulty: 2, name: "Eel Trouble",
+    desc: "The eels have grown bold enough to bite the ferry's oars. Thin them out, and mind their shock.",
+    requires: { floor: 8 },
+    objectives: [{ type: "kill", target: "ponce:lake_eel", count: 12 }],
+    rewards: { xp: 1250, col: 520, items: [["ponce:lakeshore_skewer", 2]] } },
+  { id: "water_horses", giver: "knight", difficulty: 2, name: "Water Horses",
+    desc: "Kelpies stand on the shore like lost horses. Touch one and it drags you under. Bring me their manes.",
+    requires: { floor: 8 },
+    objectives: [{ type: "kill", target: "ponce:kelpie", count: 10 }, { type: "collect", item: "ponce:kelpie_mane", count: 3 }],
+    rewards: { xp: 1300, col: 540 } },
+  { id: "nixie_lights", giver: "knight", difficulty: 2, name: "Lights on the Water",
+    desc: "At night the nixies dance over the lake and sap the strength of anyone who follows them. Put the lights out.",
+    requires: { floor: 8 },
+    objectives: [{ type: "kill", target: "ponce:nixie", count: 12 }],
+    rewards: { xp: 1250, col: 520 } },
+  { id: "drowned_brothers", giver: "knight", difficulty: 3, name: "My Drowned Brothers",
+    desc: "The knights in the Drowned Halls were my order. Their shields still turn a blade from the front. Get around them, and give them rest.",
+    requires: { floor: 8, level: 40 },
+    objectives: [{ type: "kill", target: "ponce:drowned_knight", count: 12 }, { type: "collect", item: "ponce:drowned_plate", count: 3 }],
+    rewards: { xp: 1700, col: 760, items: [["ponce:tamahagane_ingot", 3]] } },
+  { id: "lakeshore_feast", giver: "knight", difficulty: 2, name: "A Lakeshore Feast",
+    desc: "A grilled salmon skewer keeps you steady on your feet when the water hits. You'll want a few for the Grotto.",
+    requires: { floor: 8 },
+    objectives: [{ type: "cook", target: "ponce:lakeshore_skewer", count: 3 }],
+    rewards: { xp: 1100, col: 450, jobXp: { cooking: 450 } } },
+  { id: "lake_serpent", giver: "knight", difficulty: 4, name: "The Serpent Below",
+    desc: "Thalassa rises from the Grotto's pools. Dodge the jets, watch which pool it surfaces in, and when it calls the tide, climb.",
+    requires: { floor: 8, level: 42, quests: ["drowned_brothers"] },
+    objectives: [{ type: "boss", target: "ponce:thalassa", count: 1 }],
+    rewards: { xp: 2100, col: 940, weapon: { kind: "masterwork_t4", infusions: ["ponce:serpent_fang", "ponce:eel_spark", "ponce:nixie_tear"] } } },
+  { id: "lake_patrol", giver: "knight", difficulty: 1, repeatable: true, name: "Lake Patrol (repeatable)",
+    desc: "Keep the shores and the water safe for the castle's boats.",
+    requires: { floor: 8 },
+    objectives: [{ type: "kill", target: FLOOR8_MOBS, count: 20, label: "Floor 8 creatures" }],
+    rewards: { xp: 550, col: 240 } },
+
   // ---------------- Greta: the Deep Mine (Floor 6) ----------------
   { id: "breaking_ground", giver: "foreman", difficulty: 1, name: "Breaking Ground",
     desc: "Start at the top terrace, like everyone does. Copper and ironheart, and lots of it.",
@@ -526,6 +576,19 @@ export const SHOPS = {
       ["minecraft:lantern", 10, { count: 2 }], ["minecraft:flower_pot", 5, { count: 2 }], ["minecraft:painting", 12], ["minecraft:bookshelf", 30],
       ["minecraft:oak_door", 8]],
     sell: [["minecraft:wheat", 1], ["minecraft:carrot", 1], ["minecraft:potato", 1], ["minecraft:beetroot", 1]],
+  },
+  knight: {
+    buy: [["ponce:tidal_conch", 1200], ["ponce:lakeshore_skewer", 100]],
+    sell: [["ponce:eel_skin", 15], ["ponce:eel_spark", 40], ["ponce:kelpie_mane", 18], ["ponce:nixie_tear", 18], ["ponce:drowned_plate", 35],
+      ["ponce:serpent_scale", 70], ["ponce:serpent_fang", 340]],
+  },
+  ferryman: {
+    buy: [["minecraft:oak_boat", 20], ["minecraft:fishing_rod", 30]],
+    sell: [["minecraft:cod", 4], ["minecraft:salmon", 6], ["minecraft:tropical_fish", 12], ["minecraft:pufferfish", 15]],
+  },
+  boatwright: {
+    buy: [["minecraft:oak_boat", 20], ["minecraft:birch_boat", 20], ["minecraft:spruce_boat", 20]],
+    sell: [["minecraft:cod", 4], ["minecraft:salmon", 6]],
   },
   scout: {
     buy: [["ponce:scorpion_idol", 1000], ["ponce:sunfire_roast", 90]],

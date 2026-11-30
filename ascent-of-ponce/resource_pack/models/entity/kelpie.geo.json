@@ -1,0 +1,251 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.ponce.kelpie",
+        "texture_width": 128,
+        "texture_height": 64,
+        "visible_bounds_width": 2.5,
+        "visible_bounds_height": 2.5,
+        "visible_bounds_offset": [
+          0,
+          1.25,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            13,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -5,
+                11,
+                -9
+              ],
+              "size": [
+                10,
+                9,
+                18
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "body",
+          "pivot": [
+            0,
+            18,
+            -8
+          ],
+          "rotation": [
+            30,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2.5,
+                17,
+                -13
+              ],
+              "size": [
+                5,
+                10,
+                5
+              ],
+              "uv": [
+                56,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                24,
+                -19
+              ],
+              "size": [
+                6,
+                5,
+                8
+              ],
+              "uv": [
+                56,
+                16
+              ]
+            },
+            {
+              "origin": [
+                -0.5,
+                17,
+                -9
+              ],
+              "size": [
+                1,
+                12,
+                4
+              ],
+              "uv": [
+                86,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "tail",
+          "parent": "body",
+          "pivot": [
+            0,
+            18,
+            9
+          ],
+          "rotation": [
+            -30,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1.5,
+                9,
+                9
+              ],
+              "size": [
+                3,
+                10,
+                3
+              ],
+              "uv": [
+                86,
+                18
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leg0",
+          "parent": "body",
+          "pivot": [
+            -2.5,
+            11,
+            -5.5
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                0,
+                -7
+              ],
+              "size": [
+                3,
+                11,
+                3
+              ],
+              "uv": [
+                0,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leg1",
+          "parent": "body",
+          "pivot": [
+            2.5,
+            11,
+            -5.5
+          ],
+          "cubes": [
+            {
+              "origin": [
+                1,
+                0,
+                -7
+              ],
+              "size": [
+                3,
+                11,
+                3
+              ],
+              "uv": [
+                12,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leg2",
+          "parent": "body",
+          "pivot": [
+            -2.5,
+            11,
+            6.5
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                0,
+                5
+              ],
+              "size": [
+                3,
+                11,
+                3
+              ],
+              "uv": [
+                24,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leg3",
+          "parent": "body",
+          "pivot": [
+            2.5,
+            11,
+            6.5
+          ],
+          "cubes": [
+            {
+              "origin": [
+                1,
+                0,
+                5
+              ],
+              "size": [
+                3,
+                11,
+                3
+              ],
+              "uv": [
+                36,
+                40
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

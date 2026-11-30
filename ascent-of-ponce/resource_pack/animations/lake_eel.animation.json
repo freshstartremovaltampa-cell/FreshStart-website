@@ -1,0 +1,45 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.ponce.lake_eel.swim": {
+      "loop": true,
+      "bones": {
+        "seg0": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 380 + 0) * 20",
+            0
+          ]
+        },
+        "seg1": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 380 + 70) * 20",
+            0
+          ]
+        },
+        "seg2": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 380 + 140) * 20",
+            0
+          ]
+        },
+        "seg3": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 380 + 210) * 20",
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 380 - 70) * 10",
+            0
+          ]
+        }
+      }
+    }
+  }
+}

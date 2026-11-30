@@ -13,7 +13,7 @@ import { countItem, give, itemName, takeAll } from "./inventory.js";
 import { QUALITIES, weaponLore } from "./weapons.js";
 import { INFUSIONS } from "./weapon_data.js";
 import { show } from "./ui.js";
-import { claimHome, homeList, homeOf, homeOwners, travelHome } from "./floors.js";
+import { claimHome, homeList, homeOf, homeOwners, takeFerry, travelHome } from "./floors.js";
 
 export const MAX_ACTIVE = 8;
 const QUALITY_RANK = { crude: 0, standard: 1, fine: 2, masterwork: 3 };
@@ -251,8 +251,9 @@ export async function openNpc(player, npcTypeId) {
     const d = DIFFICULTY[q.difficulty];
     form.button(`${STATUS_TAG[st]}§r${st === "locked" ? "§8" : "§f"}${q.name}\n${d.color}${d.name}`);
   }
-  const steward = npc.key === "steward";
+  const steward = npc.key === "steward", ferry = npc.key === "ferryman" || npc.key === "boatwright";
   if (steward) form.button("§aChoose your home", "textures/items/bed_red");
+  if (ferry) form.button(npc.key === "ferryman" ? "§bTake the ferry\n§7to the dungeon isle" : "§bTake the ferry\n§7back to the castle", "textures/items/boat_oak");
   form.button("§6Shop", "textures/items/gold_nugget");
   form.button("Goodbye");
   const res = await show(player, form);
@@ -260,6 +261,7 @@ export async function openNpc(player, npcTypeId) {
   if (res.selection < quests.length) return openQuest(player, quests[res.selection][0], npcTypeId);
   let i = res.selection - quests.length;
   if (steward) { if (i === 0) return openHomes(player, npcTypeId); i--; }
+  if (ferry) { if (i === 0) { takeFerry(player); return; } i--; }
   if (i === 0) return openShop(player, npc.key, npcTypeId);
 }
 

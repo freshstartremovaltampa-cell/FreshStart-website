@@ -632,6 +632,41 @@ export const ARMOR_INFUSIONS = {
     "guard": 0.03,
     "thorns": 0.18
   },
+  "ponce:eel_skin": {
+    "name": "Eel Skin Lining",
+    "cost": 3,
+    "guard": 0.01,
+    "durability": 0.35
+  },
+  "ponce:kelpie_mane": {
+    "name": "Kelpie Mane",
+    "cost": 2,
+    "evade": 0.03
+  },
+  "ponce:nixie_tear": {
+    "name": "Nixie Tear",
+    "cost": 2,
+    "evade": 0.03,
+    "guard": 0.01
+  },
+  "ponce:drowned_plate": {
+    "name": "Drowned Plate",
+    "cost": 2,
+    "guard": 0.05,
+    "durability": 0.3
+  },
+  "ponce:serpent_scale": {
+    "name": "Serpent Scales",
+    "cost": 2,
+    "guard": 0.04,
+    "durability": 0.5
+  },
+  "ponce:serpent_fang": {
+    "name": "Serpent's Fang",
+    "cost": 1,
+    "guard": 0.03,
+    "thorns": 0.2
+  },
   "ponce:yokai_soul": {
     "name": "Spirit Veil",
     "cost": 1,

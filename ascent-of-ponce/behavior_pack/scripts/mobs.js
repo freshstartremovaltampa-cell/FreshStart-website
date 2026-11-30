@@ -52,6 +52,15 @@ function wispBlink(wisp) {
 const BEETLE = "ponce:glacier_beetle";
 const TORTOISE = "ponce:mesa_tortoise";
 const VIPER = "ponce:sand_viper";
+const KNIGHT = "ponce:drowned_knight";
+export const KNIGHT_SHIELD = 0.5; // share of a blow from the front that gets past the Drowned Knight's shield
+/** True if the attacker is in front of the knight, where its shield is. */
+export function facingAttacker(knight, attacker) {
+  const v = knight.getViewDirection?.() ?? { x: 0, z: 1 };
+  const dx = attacker.location.x - knight.location.x, dz = attacker.location.z - knight.location.z;
+  const lv = Math.hypot(v.x, v.z) || 1, ld = Math.hypot(dx, dz) || 1;
+  return (v.x * dx + v.z * dz) / (lv * ld) > 0.4;
+}
 // Damage taken by the Mesa Tortoise per weapon type (its sandstone shell turns half of other blows)
 export const TORTOISE_DAMAGE = { hammer: 1.3, axe: 1.0, greatsword: 1.0, default: 0.5 };
 const WRAITH = "ponce:ice_wraith";
@@ -114,6 +123,31 @@ export function registerMobs() {
   world.afterEvents.entityHurt.subscribe(({ hurtEntity, damageSource }) => {
     if (hurtEntity.typeId !== "minecraft:player" || damageSource.damagingEntity?.typeId !== VIPER) return;
     try { hurtEntity.addEffect("poison", 80, { amplifier: 0 }); } catch { /* ignore */ }
+  });
+
+  // Drowned Knight: its shield turns blows from the front
+  world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage, damageSource }) => {
+    if (hurtEntity.typeId !== KNIGHT || !hurtEntity.isValid) return;
+    const attacker = damageSource.damagingEntity;
+    if (attacker?.typeId !== "minecraft:player" || !facingAttacker(hurtEntity, attacker)) return;
+    const h = hurtEntity.getComponent("minecraft:health");
+    if (!h || h.currentValue <= 0) return;
+    h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + damage * (1 - KNIGHT_SHIELD)));
+    hint(attacker, "§7[Ponce] The Drowned Knight's shield takes the blow. §fGet around to its side or back.");
+  });
+
+  // Floor 8's water creatures: the eel's shock, the kelpie's drag, the nixie's curse
+  world.afterEvents.entityHurt.subscribe(({ hurtEntity, damageSource }) => {
+    if (hurtEntity.typeId !== "minecraft:player") return;
+    const src = damageSource.damagingEntity;
+    try {
+      if (src?.typeId === "ponce:lake_eel") hurtEntity.addEffect("slowness", 40, { amplifier: 2 });
+      else if (src?.typeId === "ponce:nixie") hurtEntity.addEffect("weakness", 80, { amplifier: 0 });
+      else if (src?.typeId === "ponce:kelpie") { // it drags you toward itself, and the water
+        const dx = src.location.x - hurtEntity.location.x, dz = src.location.z - hurtEntity.location.z, len = Math.hypot(dx, dz) || 1;
+        try { hurtEntity.applyKnockback({ x: (dx / len) * 0.8, z: (dz / len) * 0.8 }, 0.1); } catch { hurtEntity.applyKnockback(dx / len, dz / len, 0.8, 0.1); }
+      }
+    } catch { /* ignore */ }
   });
 
   // Ice Wraith: its touch chills you to the bone
