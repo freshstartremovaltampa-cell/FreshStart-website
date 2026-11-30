@@ -38,7 +38,7 @@ export const METHODS = {
   "ponce:boar_skewer": "grill",
   "ponce:hare_stew": "stew", "ponce:marsh_gumbo": "stew", "ponce:highland_stew": "stew", "ponce:warming_broth": "stew",
   "ponce:jelly_tart": "bake",
-  "ponce:hearty_roast": "roast",
+  "ponce:hearty_roast": "roast", "ponce:sunfire_roast": "roast",
 };
 const HOW = {
   grill: "turn the skewer when each side is §6golden§7 (punch the pot or flick your view)",

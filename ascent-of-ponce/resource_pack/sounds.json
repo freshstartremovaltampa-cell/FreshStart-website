@@ -466,6 +466,77 @@
             "volume": 1.0
           }
         }
+      },
+      "ponce:dust_jackal": {
+        "volume": 1.0,
+        "pitch": [
+          1.1,
+          1.3
+        ],
+        "events": {
+          "ambient": "mob.wolf.growl",
+          "hurt": "mob.wolf.hurt",
+          "death": "mob.wolf.death",
+          "step": {
+            "sound": "mob.wolf.step",
+            "volume": 0.3
+          }
+        }
+      },
+      "ponce:sand_viper": {
+        "volume": 0.8,
+        "pitch": [
+          1.2,
+          1.4
+        ],
+        "events": {
+          "ambient": "mob.cat.hiss",
+          "hurt": "mob.silverfish.hit",
+          "death": "mob.silverfish.kill"
+        }
+      },
+      "ponce:carrion_vulture": {
+        "volume": 1.0,
+        "pitch": [
+          0.6,
+          0.7
+        ],
+        "events": {
+          "ambient": "mob.phantom.idle",
+          "hurt": "mob.phantom.hurt",
+          "death": "mob.phantom.death"
+        }
+      },
+      "ponce:mesa_tortoise": {
+        "volume": 1.0,
+        "pitch": [
+          0.5,
+          0.6
+        ],
+        "events": {
+          "hurt": "mob.turtle.hurt",
+          "death": "mob.turtle.death",
+          "step": {
+            "sound": "mob.turtle.step",
+            "volume": 0.5
+          }
+        }
+      },
+      "ponce:venomaw": {
+        "volume": 2.0,
+        "pitch": [
+          0.4,
+          0.5
+        ],
+        "events": {
+          "ambient": "mob.spider.say",
+          "hurt": "mob.spider.say",
+          "death": "mob.spider.death",
+          "step": {
+            "sound": "mob.spider.step",
+            "volume": 1.0
+          }
+        }
       }
     }
   }

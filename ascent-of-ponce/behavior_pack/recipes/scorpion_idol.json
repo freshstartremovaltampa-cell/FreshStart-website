@@ -1,0 +1,41 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "ponce:scorpion_idol"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "FVF",
+      "SJS",
+      " T "
+    ],
+    "key": {
+      "F": {
+        "item": "ponce:vulture_feather"
+      },
+      "V": {
+        "item": "ponce:viper_venom"
+      },
+      "S": {
+        "item": "ponce:viper_scale"
+      },
+      "J": {
+        "item": "ponce:jackal_fang"
+      },
+      "T": {
+        "item": "ponce:tortoise_shell"
+      }
+    },
+    "unlock": [
+      {
+        "item": "ponce:viper_venom"
+      }
+    ],
+    "result": {
+      "item": "ponce:scorpion_idol"
+    }
+  }
+}

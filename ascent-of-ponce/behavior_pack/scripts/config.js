@@ -129,6 +129,12 @@ export const MOBS = {
   "ponce:kappa": { name: "Mizuchi, the River Kappa", level: 31, xp: 1500, mastery: 15, boss: true },
   "ponce:tengu": { name: "Hayate, the Mountain Tengu", level: 32, xp: 1600, mastery: 16, boss: true },
   "ponce:oni": { name: "Akagane, the Oni Warlord", level: 34, xp: 3200, mastery: 26, boss: true },
+  // Floor 7: the Canyon Badlands
+  "ponce:dust_jackal": { name: "Dust Jackal", level: 34, xp: 120 },
+  "ponce:sand_viper": { name: "Sand Viper", level: 35, xp: 115 },
+  "ponce:carrion_vulture": { name: "Carrion Vulture", level: 36, xp: 110 },
+  "ponce:mesa_tortoise": { name: "Mesa Tortoise", level: 37, xp: 210 },
+  "ponce:venomaw": { name: "Venomaw, the Sand Tyrant", level: 40, xp: 4200, mastery: 30, boss: true },
 };
 
 // XP from kills. Anything not listed falls back to its max health.

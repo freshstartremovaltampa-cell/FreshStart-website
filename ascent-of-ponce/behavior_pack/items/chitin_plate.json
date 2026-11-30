@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ponce:chitin_plate",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "ponce_chitin_plate",
+      "minecraft:display_name": {
+        "value": "\u00a7cChitin Plate"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

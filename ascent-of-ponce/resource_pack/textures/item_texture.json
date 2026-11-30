@@ -439,6 +439,36 @@
     },
     "ponce_yokai_soul": {
       "textures": "textures/items/yokai_soul"
+    },
+    "ponce_dust_pelt": {
+      "textures": "textures/items/dust_pelt"
+    },
+    "ponce_jackal_fang": {
+      "textures": "textures/items/jackal_fang"
+    },
+    "ponce_viper_venom": {
+      "textures": "textures/items/viper_venom"
+    },
+    "ponce_viper_scale": {
+      "textures": "textures/items/viper_scale"
+    },
+    "ponce_vulture_feather": {
+      "textures": "textures/items/vulture_feather"
+    },
+    "ponce_tortoise_shell": {
+      "textures": "textures/items/tortoise_shell"
+    },
+    "ponce_tyrant_stinger": {
+      "textures": "textures/items/tyrant_stinger"
+    },
+    "ponce_chitin_plate": {
+      "textures": "textures/items/chitin_plate"
+    },
+    "ponce_scorpion_idol": {
+      "textures": "textures/items/scorpion_idol"
+    },
+    "ponce_sunfire_roast": {
+      "textures": "textures/items/sunfire_roast"
     }
   }
 }

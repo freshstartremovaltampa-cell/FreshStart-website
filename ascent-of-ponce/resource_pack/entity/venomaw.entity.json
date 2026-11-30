@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ponce:venomaw",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/venomaw"
+      },
+      "geometry": {
+        "default": "geometry.ponce.venomaw"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "animations": {
+        "walk": "animation.ponce.venomaw.walk",
+        "raise": "animation.ponce.venomaw.raise",
+        "stuck": "animation.ponce.venomaw.stuck",
+        "burrow": "animation.ponce.venomaw.burrow",
+        "snap": "animation.ponce.venomaw.snap",
+        "pose": "controller.animation.ponce.venomaw",
+        "look_at_target": "animation.common.look_at_target"
+      },
+      "scripts": {
+        "animate": [
+          "walk",
+          "pose"
+        ]
+      },
+      "spawn_egg": {
+        "base_color": "#963A22",
+        "overlay_color": "#96E646"
+      }
+    }
+  }
+}

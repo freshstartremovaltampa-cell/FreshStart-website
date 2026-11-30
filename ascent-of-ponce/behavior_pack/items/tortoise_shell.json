@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ponce:tortoise_shell",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "ponce_tortoise_shell",
+      "minecraft:display_name": {
+        "value": "\u00a76Tortoise Shell"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

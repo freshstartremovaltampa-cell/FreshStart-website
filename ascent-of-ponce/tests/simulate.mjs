@@ -2374,6 +2374,7 @@ console.log("forms shown:", log.length);
 
 // ---------- Floor 6: Hearthvale, the intermission floor ----------
 {
+  dim.blocks.clear(); // earlier floors' blocks aren't needed any more (the mock world keeps every block in one Map)
   const floors = await import("../behavior_pack/scripts/floors.js");
   const g6 = await import("../behavior_pack/scripts/floor6_gen.js");
   const Q = await import("../behavior_pack/scripts/quests.js");
@@ -2465,4 +2466,186 @@ console.log("forms shown:", log.length);
   Q.accept(h, QUESTS_BY_ID.forge_orders);
   Q.notify(h, "forge", "standard");
   assert(hd.quests.active.forge_orders.p[0] === 1, "older forge events (just a quality) still count");
+}
+
+// ================= Floor 7: the Canyon Badlands and Venomaw =================
+{
+  const g7 = await import("../behavior_pack/scripts/floor7_gen.js");
+  const g6 = await import("../behavior_pack/scripts/floor6_gen.js");
+  const floors = await import("../behavior_pack/scripts/floors.js");
+  const SC = await import("../behavior_pack/scripts/scorpion.js");
+  const Q = await import("../behavior_pack/scripts/quests.js");
+  const { QUESTS_BY_ID } = await import("../behavior_pack/scripts/quests_data.js");
+  const { TORTOISE_DAMAGE } = await import("../behavior_pack/scripts/mobs.js");
+  const { FLOOR, ARENA, GATE, ARRIVAL, OASES } = g7;
+  const typeAt = (x, y, z) => dim.blocks.get(`${x},${y},${z}`)?.typeId;
+  const HP = 4800;
+  dim.blocks.clear(); // earlier floors' blocks aren't needed any more (keeps the test's memory in check)
+  dim.allLoaded = true;
+  dim.factory = (id, loc) => { const e = makeEntity(id, id === "ponce:venomaw" ? HP : 90); e.location = { ...loc }; e.remove = () => { e.isValid = false; }; return e; };
+
+  // ---- Generator ----
+  let total = 0, outside = 0, mesaCols = 0, n = 0, hmax = -1e9;
+  for (let cx = g7.CHUNK_BOUNDS.min.x; cx <= g7.CHUNK_BOUNDS.max.x; cx++) for (let cz = g7.CHUNK_BOUNDS.min.z; cz <= g7.CHUNK_BOUNDS.max.z; cz++) {
+    if (!g7.chunkHasIsland(cx, cz)) continue;
+    for (const op of g7.chunkOps(cx, cz)) { total++; if ((op[2] >> 4) !== cx || ((op[0] === "f" ? op[5] : op[4]) >> 4) !== cz) outside++; }
+  }
+  for (let i = 0; i < 4000; i++) {
+    const a = Math.random() * Math.PI * 2, r = 50 + Math.random() * 180;
+    const x = Math.floor(FLOOR.center.x + Math.cos(a) * r), z = Math.floor(FLOOR.center.z + Math.sin(a) * r);
+    if (!g7.onIsland(x, z)) continue;
+    n++; const y = g7.surfaceY(x, z); hmax = Math.max(hmax, y); if (y > FLOOR.base + 14) mesaCols++;
+  }
+  assert(total > 300000 && outside === 0, `canyon badlands generator: ${total} block ops, all inside their chunks`);
+  assert(mesaCols / n > 0.08 && mesaCols / n < 0.45 && hmax - FLOOR.base >= 30, `mesas rise ${hmax - FLOOR.base} blocks over the flats and cover ${(100 * mesaCols / n).toFixed(0)}% of the land`);
+  assert(new Set([5, 9, 13, 17, 21].map((y) => g7.bandAt(FLOOR.center.x, FLOOR.base + y, FLOOR.center.z))).size >= 3, "the mesas are banded in several colors of terracotta");
+  let steepest = 0;
+  for (let k = 0; k < 4; k++) {
+    let prev;
+    for (let d = 40; d < (k === 0 ? 150 : 220); d++) {
+      const p = g7.trailPoint(k, d);
+      if (!g7.onIsland(p.x, p.z)) break;
+      const y = g7.surfaceY(p.x, p.z);
+      if (prev !== undefined) steepest = Math.max(steepest, Math.abs(y - prev));
+      prev = y;
+    }
+  }
+  assert(steepest <= 2, `the trails wind between the mesas (steepest step ${steepest})`);
+
+  // ---- Getting there: Hearthvale's gate leads here ----
+  const t = makePlayer("Desert Walker"); world.players.push(t);
+  Object.assign(t, { dimension: dim, location: { x: 0, y: 64, z: 0 }, isSneaking: false, getGameMode: () => "Survival", isOnGround: true });
+  fire("playerSpawn", { player: t, initialSpawn: true });
+  const td = getDataFor(t); td.starter = "ponce:wayfarers_sword";
+  system.tick(20);
+  td.highestFloor = 6;
+  assert(Q.questStatus(t, QUESTS_BY_ID.pack_hunters) === "locked", "Floor 7 quests are locked until you reach Floor 7");
+  t.location = { ...g6.ARRIVAL };
+  assert(floors.useStairGate(t, 6) === "travel" && Math.abs(t.teleportedTo.x - ARRIVAL.x) < 1 && td.highestFloor === 7, "Hearthvale's open gate leads up to Floor 7");
+  assert(Q.questStatus(t, QUESTS_BY_ID.pack_hunters) === "available", "...and Rhea's quests open");
+  t.location = { ...ARRIVAL };
+  system.tick(500);
+  assert(floors.isChunkBuilt(7, FLOOR.center.x >> 4, FLOOR.center.z >> 4), "Dustwell gets built");
+  const npcs = dim.entities.filter((e) => e.isValid && e.typeId.startsWith("ponce:npc_") && g7.isOnFloor(e.location));
+  assert(npcs.length === 4 && ["scout", "smith", "cook", "merchant"].every((k) => npcs.some((e) => e.typeId === `ponce:npc_${k}`)),
+    "Rhea, Bram, Pip and Wren set up in Dustwell");
+  t.location = { x: FLOOR.center.x + 0.5, y: g7.surfaceY(FLOOR.center.x, FLOOR.center.z + 100) + 1, z: FLOOR.center.z + 100.5 };
+  system.tick(400);
+  world.timeOfDay = 18000; system.tick(40 * 12); world.timeOfDay = 6000; system.tick(40 * 12);
+  const f7mobs = dim.entities.filter((e) => e.isValid && e.families?.includes("ponce_mob") && g7.isOnFloor(e.location));
+  const kinds = new Set(f7mobs.map((e) => e.typeId));
+  assert(f7mobs.length >= 4 && [...kinds].every((k) => ["ponce:dust_jackal", "ponce:sand_viper", "ponce:carrion_vulture", "ponce:mesa_tortoise"].includes(k)),
+    "only badlands creatures spawn on Floor 7: " + [...kinds].join(", "));
+  for (const e of f7mobs) e.isValid = false;
+  assert(TORTOISE_DAMAGE.hammer > 1 && TORTOISE_DAMAGE.default < 1, "Mesa Tortoises take more from hammers, less from blades");
+  const viper = makeEntity("ponce:sand_viper", 90);
+  delete t.effects.poison;
+  fire("entityHurt", { hurtEntity: t, damage: 4, damageSource: { cause: "entityAttack", damagingEntity: viper } });
+  assert(t.effects.poison, "a Sand Viper's bite poisons you");
+
+  // ---- The Scorpion's Hollow ----
+  t.location = { x: ARENA.x + 0.5, y: ARENA.y + 1, z: ARENA.z + 12.5 };
+  system.tick(500);
+  assert(typeAt(GATE.x, GATE.y, GATE.z) === "ponce:stair_gate", "the Scorpion's Hollow has its Stair Gate");
+  assert(OASES.length === 3 && OASES.every((o) => typeAt(o.x, o.y, o.z) === "minecraft:water"), "three spring pools in the Hollow");
+  const idol = new ItemStack("ponce:scorpion_idol");
+  t.items[0] = idol;
+  t.location = { x: ARENA.x + 70, y: ARENA.y + 1, z: ARENA.z };
+  fire("itemUse", { source: t, itemStack: idol });
+  assert(t.items[0] === idol && t.msgs.some((m) => m.includes("Scorpion's Hollow")), "outside the Hollow the idol does nothing and points the way");
+  t.location = { x: ARENA.x + 0.5, y: ARENA.y + 1, z: ARENA.z + 6.5 };
+  fire("itemUse", { source: t, itemStack: idol });
+  const boss = dim.entities.find((e) => e.isValid && e.typeId === "ponce:venomaw");
+  assert(boss && t.items[0] === undefined, "the Scorpion Idol summons Venomaw in the Hollow");
+  system.tick(1);
+  const st = SC.scorpionState.get(boss.id);
+  const far = () => system.currentTick + 100000;
+  st.nextStrike = far(); st.nextSnap = far();
+
+  // Carapace: blades glance off, heavy weapons do a little better, the stuck tail opens it up
+  // (an arrow: melee hits go through the combat pipeline's swing pacing first)
+  const hurt = (dmg) => { boss.health.currentValue = HP - dmg; fire("entityHurt", { hurtEntity: boss, damage: dmg, damageSource: { cause: "projectile", damagingEntity: t } }); return HP - boss.health.currentValue; };
+  t.setHeld(new ItemStack("ponce:iron_longsword"));
+  assert(SC.carapaceMult(boss, t) === SC.TUNING.armored && Math.abs(hurt(10) - 10 * SC.TUNING.armored) < 0.01, "its carapace turns most of a blow (40% gets through)");
+  t.setHeld(new ItemStack("ponce:iron_warhammer"));
+  assert(SC.carapaceMult(boss, t) === SC.TUNING.armoredHeavy, "a hammer does better against the shell (60%)");
+  t.setHeld(new ItemStack("ponce:iron_longsword"));
+
+  // Tail Strike: telegraphed ring, damage + venom + a pool, then the tail is stuck and it takes extra damage
+  t.health.currentValue = 20; SC.venom.delete(t.id);
+  st.nextStrike = 0; let warned = false, raised = false;
+  for (let i = 0; i < SC.TUNING.strikeWindup + 2; i++) { system.tick(1); if ((t.actionBar ?? "").includes("tail")) warned = true; if (boss.props["ponce:pose"] === 1) raised = true; }
+  assert(warned && raised && t.health.currentValue <= 20 - SC.TUNING.strikeDamage + 0.01 && SC.venom.get(t.id) >= SC.TUNING.strikeVenom,
+    "Tail Strike: the tail rises (visible pose), then stings whoever stays in the ring, with venom");
+  assert(SC.isExposed(boss) && boss.props["ponce:pose"] === 2 && st.pools.length === 1, "afterwards its tail is stuck in the sand (pose) and a venom pool spreads");
+  assert(SC.carapaceMult(boss, t) === SC.TUNING.exposed && Math.abs(hurt(10) - 10 * SC.TUNING.exposed) < 0.01, "while the tail is stuck, its weak point takes 150% damage");
+  system.tick(SC.TUNING.stuckTicks + 2);
+  assert(!SC.isExposed(boss) && boss.props["ponce:pose"] === 0, "the tail pulls free after 3.5 s");
+  st.nextStrike = 0; t.health.currentValue = 20;
+  system.tick(1);
+  t.location = { x: t.location.x + 5, y: t.location.y, z: t.location.z };
+  system.tick(SC.TUNING.strikeWindup + 2);
+  assert(t.health.currentValue === 20, "stepping out of the ring dodges the sting");
+  st.nextStrike = far(); system.tick(SC.TUNING.stuckTicks + 2);
+
+  // Venom: pools build it, at 5 it surges, the springs wash it out, a Sunfire Roast halves it
+  st.pools = [{ x: t.location.x, y: t.location.y, z: t.location.z, r: 2.5, until: far() }];
+  SC.venom.set(t.id, 0); t.health.currentValue = 20;
+  system.tick(SC.TUNING.cleanseEvery * 3 + 1);
+  assert(SC.venom.get(t.id) >= 3 && t.effects.poison, "standing in a venom pool poisons you and builds Venom");
+  let surged = false;
+  for (let i = 0; i < SC.TUNING.cleanseEvery * 3 && !surged; i++) { system.tick(1); surged = t.effects.poison?.amplifier === 1; }
+  assert(surged && SC.venom.get(t.id) === SC.TUNING.surgeResetTo && t.health.currentValue <= 20 - SC.TUNING.surgeDamage + 0.01,
+    "at 5 Venom it surges: damage and strong poison");
+  st.pools = [];
+  const o = OASES[0];
+  SC.venom.set(t.id, 4);
+  t.location = { x: o.x + 0.5, y: ARENA.y + 1, z: o.z + 0.5 };
+  assert(SC.inSpring(t.location), "(standing in a spring pool)");
+  system.tick(SC.TUNING.cleanseEvery * 4 + 1);
+  assert(SC.venom.get(t.id) === 0, "wading into a spring pool washes the venom out");
+  td.foodBuff = { name: "Sunfire Roast", stats: { str: 4 }, until: world.getAbsoluteTime() + 100000 };
+  SC.addVenom(t, 2);
+  assert(SC.venom.get(t.id) === 1, "a Sunfire Roast halves how fast venom builds");
+  td.foodBuff = null; SC.venom.set(t.id, 0);
+  t.location = { x: ARENA.x + 0.5, y: ARENA.y + 1, z: ARENA.z + 6.5 };
+
+  // Claw Snap: in front and close, you get clawed; behind, you're safe
+  boss.view = { x: 1, y: 0, z: 0 };
+  boss.location = { x: ARENA.x + 0.5, y: ARENA.y + 1, z: ARENA.z + 0.5 };
+  t.location = { x: boss.location.x + 3, y: boss.location.y, z: boss.location.z }; t.health.currentValue = 20;
+  st.nextSnap = 0; system.tick(SC.TUNING.snapWindup + 2);
+  assert(t.health.currentValue <= 20 - SC.TUNING.snapDamage + 0.01, "Claw Snap hits whoever's close in front");
+  t.location = { x: boss.location.x - 3, y: boss.location.y, z: boss.location.z }; t.health.currentValue = 20;
+  st.nextSnap = 0; system.tick(SC.TUNING.snapWindup + 2);
+  assert(t.health.currentValue === 20, "...and misses behind it");
+  st.nextSnap = far();
+
+  // Burrow below 75%: it dives (untouchable), the sand shakes under you, then it erupts
+  boss.health.currentValue = HP * 0.7; system.tick(2);
+  st.nextBurrow = 0; t.health.currentValue = 20; SC.venom.set(t.id, 0);
+  system.tick(2);
+  assert(boss.props["ponce:pose"] === 3 && boss.effects.resistance?.amplifier === 4, "below 75% it burrows under the sand, out of reach");
+  let shook = false;
+  for (let i = 0; i < SC.TUNING.burrowDive + SC.TUNING.burrowWarn + 3; i++) { system.tick(1); if ((t.actionBar ?? "").includes("shakes")) shook = true; st.nextStrike = far(); st.nextSnap = far(); }
+  assert(shook && t.health.currentValue <= 20 - SC.TUNING.burrowDamage + 0.01 && Math.hypot(boss.location.x - t.location.x, boss.location.z - t.location.z) < 1,
+    "the sand shakes under you, then it bursts up right there");
+  st.nextBurrow = far();
+
+  // Vipers, enrage, victory
+  boss.health.currentValue = HP * 0.49; system.tick(2);
+  assert(dim.entities.filter((e) => e.isValid && e.typeId === "ponce:sand_viper" && e.tagList.includes("ponce_tyrant_viper")).length === 3, "below half health it calls three Sand Vipers");
+  boss.health.currentValue = HP * 0.24; system.tick(2);
+  assert(boss.events.includes("ponce:enrage"), "enraged below 25%");
+  td.level = 36; td.quests.done.shell_cracker = 1;
+  Q.accept(t, QUESTS_BY_ID.sand_tyrant);
+  const col0 = td.col;
+  fire("entityDie", { deadEntity: boss, damageSource: { cause: "entityAttack", damagingEntity: t } });
+  boss.isValid = false;
+  assert(td.highestFloor === 8 && td.col >= col0 + SC.TUNING.col, "Floor 7 cleared: +900 Col and the gate opens");
+  assert(dim.entities.filter((e) => e.isValid && e.tagList?.includes("ponce_tyrant_viper")).length === 0 && SC.venom.size === 0, "its vipers leave and the venom fades");
+  assert(Q.questStatus(t, QUESTS_BY_ID.sand_tyrant) === "ready", "\"The Sand Tyrant\" is ready to turn in");
+  assert(floors.useStairGate(t, 7) === "open" && t.msgs.some((m) => m.includes("Floor 8 is still being built")), "the Hollow's gate opens (Floor 8 comes next)");
+  const reward = Q.makeRewardWeapon({ kind: "masterwork_t4", infusions: ["ponce:tyrant_stinger", "ponce:jackal_fang", "ponce:vulture_feather"] }, "katana");
+  assert(reward.nameTag.includes("+3"), "the Elite quest gives a Masterwork Tier IV weapon with the Tyrant's Stinger");
 }

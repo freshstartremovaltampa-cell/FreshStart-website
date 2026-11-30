@@ -1,0 +1,45 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.ponce.sand_viper.slither": {
+      "loop": true,
+      "bones": {
+        "seg0": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 400 + 0) * 18",
+            0
+          ]
+        },
+        "seg1": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 400 + 60) * 18",
+            0
+          ]
+        },
+        "seg2": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 400 + 120) * 18",
+            0
+          ]
+        },
+        "seg3": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 400 + 180) * 18",
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 400 - 60) * 10",
+            0
+          ]
+        }
+      }
+    }
+  }
+}

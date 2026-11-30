@@ -597,6 +597,41 @@ export const ARMOR_INFUSIONS = {
     "guard": 0.03,
     "thorns": 0.15
   },
+  "ponce:dust_pelt": {
+    "name": "Dust Pelt",
+    "cost": 3,
+    "guard": 0.01,
+    "durability": 0.3
+  },
+  "ponce:viper_scale": {
+    "name": "Viper Scales",
+    "cost": 2,
+    "guard": 0.02,
+    "durability": 0.2
+  },
+  "ponce:jackal_fang": {
+    "name": "Jackal Fangs",
+    "cost": 2,
+    "thorns": 0.1
+  },
+  "ponce:tortoise_shell": {
+    "name": "Tortoise Shell",
+    "cost": 2,
+    "guard": 0.04,
+    "durability": 0.3
+  },
+  "ponce:chitin_plate": {
+    "name": "Chitin Plating",
+    "cost": 2,
+    "guard": 0.04,
+    "durability": 0.4
+  },
+  "ponce:tyrant_stinger": {
+    "name": "Tyrant's Stinger",
+    "cost": 1,
+    "guard": 0.03,
+    "thorns": 0.18
+  },
   "ponce:yokai_soul": {
     "name": "Spirit Veil",
     "cost": 1,

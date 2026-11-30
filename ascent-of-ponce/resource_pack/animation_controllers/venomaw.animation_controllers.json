@@ -1,0 +1,66 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.ponce.venomaw": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "transitions": [
+            {
+              "raise": "query.property('ponce:pose') == 1"
+            },
+            {
+              "stuck": "query.property('ponce:pose') == 2"
+            },
+            {
+              "burrow": "query.property('ponce:pose') == 3"
+            },
+            {
+              "snap": "query.property('ponce:pose') == 4"
+            }
+          ]
+        },
+        "raise": {
+          "animations": [
+            "raise"
+          ],
+          "transitions": [
+            {
+              "idle": "query.property('ponce:pose') != 1"
+            }
+          ]
+        },
+        "stuck": {
+          "animations": [
+            "stuck"
+          ],
+          "transitions": [
+            {
+              "idle": "query.property('ponce:pose') != 2"
+            }
+          ]
+        },
+        "burrow": {
+          "animations": [
+            "burrow"
+          ],
+          "transitions": [
+            {
+              "idle": "query.property('ponce:pose') != 3"
+            }
+          ]
+        },
+        "snap": {
+          "animations": [
+            "snap"
+          ],
+          "transitions": [
+            {
+              "idle": "query.property('ponce:pose') != 4"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

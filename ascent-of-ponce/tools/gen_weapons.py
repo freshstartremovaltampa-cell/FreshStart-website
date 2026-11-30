@@ -338,6 +338,15 @@ INFUSIONS = {
     "ponce:kappa_scale": {"name": "Kappa Scale", "cost": 1, "damage": 1, "durability": 0.6},
     "ponce:tengu_feather": {"name": "Tengu Feather", "cost": 1, "swing": -0.2, "crit": 0.05},
     "ponce:oni_horn": {"name": "Oni Horn", "cost": 1, "damage": 4, "crit": 0.05},
+    # Floor 7 drops (the Canyon Badlands)
+    "ponce:dust_pelt": {"name": "Dust Pelt Grip", "cost": 3, "durability": 0.35, "swing": -0.05},
+    "ponce:jackal_fang": {"name": "Jackal Fang", "cost": 2, "damage": 2, "crit": 0.03},
+    "ponce:viper_venom": {"name": "Venom Coat", "cost": 2, "damage": 1, "crit": 0.07},
+    "ponce:viper_scale": {"name": "Viper Scale", "cost": 2, "durability": 0.4, "crit": 0.02},
+    "ponce:vulture_feather": {"name": "Vulture Feather", "cost": 2, "swing": -0.2, "crit": 0.03},
+    "ponce:tortoise_shell": {"name": "Tortoise Shell", "cost": 2, "damage": 0.5, "durability": 0.6, "swing": 0.05},
+    "ponce:chitin_plate": {"name": "Chitin Plate", "cost": 2, "damage": 1, "durability": 0.5},
+    "ponce:tyrant_stinger": {"name": "Tyrant's Stinger", "cost": 1, "damage": 4.5, "crit": 0.06},
     # Relic-only (built into Hydra Relics, never forged). lifesteal = share of each hit's damage healed.
     "relic:hydras_eye": {"name": "Hydra's Eye", "relicOnly": True, "crit": 0.1},
     "relic:hydras_thirst": {"name": "Hydra's Thirst", "relicOnly": True, "lifesteal": 0.04},

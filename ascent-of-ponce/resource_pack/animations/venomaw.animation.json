@@ -1,0 +1,198 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.ponce.venomaw.walk": {
+      "loop": true,
+      "bones": {
+        "leg0": {
+          "rotation": [
+            "math.cos(query.modified_distance_moved * 60) * 25 * query.modified_move_speed",
+            0,
+            0
+          ]
+        },
+        "leg1": {
+          "rotation": [
+            "-math.cos(query.modified_distance_moved * 60) * 25 * query.modified_move_speed",
+            0,
+            0
+          ]
+        },
+        "leg2": {
+          "rotation": [
+            "math.cos(query.modified_distance_moved * 60) * 25 * query.modified_move_speed",
+            0,
+            0
+          ]
+        },
+        "leg3": {
+          "rotation": [
+            "-math.cos(query.modified_distance_moved * 60) * 25 * query.modified_move_speed",
+            0,
+            0
+          ]
+        },
+        "leg4": {
+          "rotation": [
+            "math.cos(query.modified_distance_moved * 60) * 25 * query.modified_move_speed",
+            0,
+            0
+          ]
+        },
+        "leg5": {
+          "rotation": [
+            "-math.cos(query.modified_distance_moved * 60) * 25 * query.modified_move_speed",
+            0,
+            0
+          ]
+        },
+        "leg6": {
+          "rotation": [
+            "math.cos(query.modified_distance_moved * 60) * 25 * query.modified_move_speed",
+            0,
+            0
+          ]
+        },
+        "leg7": {
+          "rotation": [
+            "-math.cos(query.modified_distance_moved * 60) * 25 * query.modified_move_speed",
+            0,
+            0
+          ]
+        },
+        "tail1": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 90) * 6",
+            0
+          ]
+        },
+        "claw_l": {
+          "rotation": [
+            0,
+            "math.sin(query.anim_time * 120) * 5",
+            0
+          ]
+        },
+        "claw_r": {
+          "rotation": [
+            0,
+            "-math.sin(query.anim_time * 120) * 5",
+            0
+          ]
+        }
+      }
+    },
+    "animation.ponce.venomaw.raise": {
+      "loop": true,
+      "bones": {
+        "tail1": {
+          "rotation": [
+            15,
+            0,
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            15,
+            0,
+            0
+          ]
+        },
+        "tail3": {
+          "rotation": [
+            10,
+            0,
+            0
+          ]
+        },
+        "stinger": {
+          "rotation": [
+            "math.sin(query.anim_time * 1400) * 10",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.ponce.venomaw.stuck": {
+      "loop": true,
+      "bones": {
+        "tail1": {
+          "rotation": [
+            70,
+            0,
+            0
+          ]
+        },
+        "tail2": {
+          "rotation": [
+            5,
+            0,
+            0
+          ]
+        },
+        "tail4": {
+          "rotation": [
+            -10,
+            0,
+            0
+          ]
+        },
+        "stinger": {
+          "rotation": [
+            -5,
+            "math.sin(query.anim_time * 900) * 6",
+            0
+          ]
+        },
+        "body": {
+          "rotation": [
+            -8,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.ponce.venomaw.burrow": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            -14,
+            0
+          ]
+        }
+      }
+    },
+    "animation.ponce.venomaw.snap": {
+      "loop": true,
+      "bones": {
+        "claw_l": {
+          "rotation": [
+            0,
+            -35,
+            0
+          ]
+        },
+        "claw_r": {
+          "rotation": [
+            0,
+            35,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            -10,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

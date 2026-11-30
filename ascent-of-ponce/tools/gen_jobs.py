@@ -45,6 +45,9 @@ FOODS = [
     # Floor 4: also keeps the Frost Giant's chill at bay (it builds half as fast while the buff lasts)
     ("warming_broth", "Warming Broth", 12, 0.9, {"vit": 4, "str": 2}, 300, 22, 75,
      [("minecraft:mutton", 2), ("minecraft:potato", 1), ("minecraft:bowl", 1)], ((190, 110, 60), (230, 170, 90))),
+    # Floor 7: also slows Venomaw's venom (it builds half as fast while the buff lasts)
+    ("sunfire_roast", "Sunfire Roast", 13, 0.9, {"str": 4, "vit": 3}, 300, 26, 90,
+     [("minecraft:beef", 2), ("minecraft:beetroot", 2)], ((170, 60, 40), (230, 120, 50))),
 ]
 
 

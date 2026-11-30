@@ -10,6 +10,7 @@ import * as F3 from "./floor3_gen.js";
 import * as F4 from "./floor4_gen.js";
 import * as F5 from "./floor5_gen.js";
 import * as F6 from "./floor6_gen.js";
+import * as F7 from "./floor7_gen.js";
 import { directionText } from "./floor1_gen.js";
 import { NPCS } from "./quests_data.js";
 import { getData, markDirty } from "./data.js";
@@ -65,6 +66,13 @@ export const FLOORS = [
   {
     gen: F6, fog: undefined, // Hearthvale: an intermission floor and home base, no creatures at all
     spawn: { day: [], night: [] },
+  },
+  {
+    gen: F7, fog: undefined,
+    spawn: {
+      day: [["ponce:dust_jackal", 30, "land", 3], ["ponce:sand_viper", 30, "land"], ["ponce:mesa_tortoise", 15, "land"], ["ponce:carrion_vulture", 20, "air"]],
+      night: [["ponce:dust_jackal", 40, "land", 3], ["ponce:sand_viper", 25, "land"], ["ponce:mesa_tortoise", 10, "land"], ["ponce:carrion_vulture", 10, "air"]],
+    },
   },
 ];
 export const floorById = (id) => FLOORS[id - 1];
@@ -133,14 +141,25 @@ const BLOCKS = {
   oak_pressure_plate: ["minecraft:oak_pressure_plate", "minecraft:wooden_pressure_plate"],
   farmland: [{ id: "minecraft:farmland", states: { moisturized_amount: 7 } }, "minecraft:farmland"],
   ladder_east: [{ id: "minecraft:ladder", states: { facing_direction: 5 } }, "minecraft:ladder"],
+  // Floor 7: the badlands
+  red_sand: ["minecraft:red_sand", { id: "minecraft:sand", states: { sand_type: "red" } }, "minecraft:sand"], sand: ["minecraft:sand"],
+  sandstone: ["minecraft:sandstone"], smooth_sandstone: ["minecraft:smooth_sandstone", "minecraft:sandstone"],
+  cut_sandstone: ["minecraft:cut_sandstone", "minecraft:sandstone"], chiseled_sandstone: ["minecraft:chiseled_sandstone", "minecraft:sandstone"],
+  terracotta: ["minecraft:hardened_clay"], cactus: ["minecraft:cactus"], dead_bush: ["minecraft:deadbush", "minecraft:dead_bush"],
+  bone_block: ["minecraft:bone_block"], jungle_log: ["minecraft:jungle_log", "minecraft:oak_log"],
+  jungle_leaves: ["minecraft:jungle_leaves", "minecraft:oak_leaves"], acacia_log: ["minecraft:acacia_log", "minecraft:oak_log"],
+  acacia_planks: ["minecraft:acacia_planks", "minecraft:oak_planks"], acacia_fence: ["minecraft:acacia_fence", "minecraft:oak_fence"],
+  orange_wool: ["minecraft:orange_wool", "minecraft:wool"],
 };
+for (const c of ["orange", "red", "yellow", "white", "brown", "light_gray"])
+  BLOCKS[`${c}_terracotta`] = [`minecraft:${c}_terracotta`, "minecraft:hardened_clay"];
 for (const [d, dir] of [["s", 0], ["w", 1], ["n", 2], ["e", 3]]) {
   BLOCKS[`bed_head_${d}`] = [{ id: "minecraft:bed", states: { direction: dir, head_piece_bit: true } }];
   BLOCKS[`bed_foot_${d}`] = [{ id: "minecraft:bed", states: { direction: dir, head_piece_bit: false } }];
 }
 for (const [crop, id] of [["wheat", "minecraft:wheat"], ["carrots", "minecraft:carrots"], ["potatoes", "minecraft:potatoes"], ["beetroot", "minecraft:beetroot"]])
   for (let g = 0; g <= 7; g++) BLOCKS[`${crop}_${g}`] = [{ id, states: { growth: g } }, id];
-const LEAVES = new Set(["oak_leaves", "birch_leaves", "spruce_leaves", "mangrove_leaves", "cherry_leaves"]);
+const LEAVES = new Set(["oak_leaves", "birch_leaves", "spruce_leaves", "mangrove_leaves", "cherry_leaves", "jungle_leaves"]);
 const resolved = new Map();
 
 /** Block permutation for a symbolic name. Leaves are made persistent so they never decay. */

@@ -44,6 +44,9 @@ NPCS = [
      {"hair": (40, 30, 26), "beard": (60, 44, 36), "shirt": (70, 66, 62), "apron": (90, 60, 36), "pants": (50, 46, 44), "boots": (30, 26, 24), "eyes": (110, 70, 40), "skin": (190, 135, 100)}),
     ("npc_fisher", "Nell, the Fisher", ("#2A6E78", "#F0DC8C"),
      {"hair": (220, 190, 120), "shirt": (220, 200, 80), "trim": (40, 110, 120), "pants": (50, 80, 100), "boots": (40, 50, 40), "eyes": (60, 120, 150)}),
+    # Floor 7, the Canyon Badlands
+    ("npc_scout", "Rhea, the Dune Scout", ("#C8783C", "#F0DCA0"),
+     {"hair": (40, 28, 22), "shirt": (200, 120, 60), "trim": (240, 220, 160), "pants": (130, 100, 70), "boots": (80, 56, 36), "eyes": (90, 60, 40), "skin": (190, 135, 100)}),
 ]
 
 

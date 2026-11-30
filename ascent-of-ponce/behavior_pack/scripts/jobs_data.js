@@ -109,6 +109,14 @@ export const FOODS = {
       "str": 2
     },
     "seconds": 300
+  },
+  "ponce:sunfire_roast": {
+    "name": "Sunfire Roast",
+    "stats": {
+      "str": 4,
+      "vit": 3
+    },
+    "seconds": 300
   }
 };
 
@@ -246,6 +254,22 @@ export const COOK_RECIPES = [
       {
         "item": "minecraft:bowl",
         "count": 1
+      }
+    ]
+  },
+  {
+    "result": "ponce:sunfire_roast",
+    "name": "Sunfire Roast",
+    "level": 26,
+    "xp": 90,
+    "ingredients": [
+      {
+        "item": "minecraft:beef",
+        "count": 2
+      },
+      {
+        "item": "minecraft:beetroot",
+        "count": 2
       }
     ]
   }

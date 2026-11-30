@@ -31,6 +31,7 @@ export const FLOOR2_MOBS = ["ponce:bog_frog", "ponce:will_o_wisp", "ponce:mire_s
 
 export const FLOOR3_MOBS = ["ponce:highland_bull", "ponce:rock_lizard", "ponce:wind_sprite", "ponce:crag_hawk"];
 export const FLOOR4_MOBS = ["ponce:frost_wolf", "ponce:glacier_beetle", "ponce:rime_troll", "ponce:ice_wraith"];
+export const FLOOR7_MOBS = ["ponce:dust_jackal", "ponce:sand_viper", "ponce:carrion_vulture", "ponce:mesa_tortoise"];
 export const FLOOR5_MOBS = ["ponce:kasa_obake", "ponce:chochin_obake", "ponce:kamaitachi", "ponce:tanuki"];
 
 export const ORE_NODES = ["ponce:ember_copper_node", "ponce:ironheart_node", "ponce:glimmer_silver_node", "ponce:stormsteel_node", "ponce:tamahagane_node"];
@@ -85,6 +86,10 @@ export const NPCS = {
   "ponce:npc_forgemaster": {
     key: "forgemaster", name: "Torvald, the Forgemaster",
     greeting: "Four forges, one quench trough and all the coal you can carry. This is the Great Forge. Bram taught you to hammer; I'll teach you to make armor and blades worth keeping.",
+  },
+  "ponce:npc_scout": {
+    key: "scout", name: "Rhea, the Dune Scout",
+    greeting: "Water first, then shade, then courage. Out here that's the order. The jackals run in packs, the vipers hide in the sand, and in the Hollow to the north the Sand Tyrant waits under the dunes.",
   },
   "ponce:npc_fisher": {
     key: "fisher", name: "Nell, the Fisher",
@@ -352,6 +357,43 @@ export const QUESTS = [
     objectives: [{ type: "collect", item: "ponce:jelly_gel", count: 8 }],
     rewards: { xp: 30, col: 30 } },
 
+  // ---------------- Rhea: the Canyon Badlands (Floor 7) ----------------
+  { id: "pack_hunters", giver: "scout", difficulty: 2, name: "Pack Hunters",
+    desc: "The jackals have learned to hunt the trails in packs. Hurt one and the rest come running. Thin them out.",
+    requires: { floor: 7 },
+    objectives: [{ type: "kill", target: "ponce:dust_jackal", count: 15 }],
+    rewards: { xp: 1100, col: 450, items: [["ponce:sunfire_roast", 2]] } },
+  { id: "milk_the_viper", giver: "scout", difficulty: 2, name: "Milk the Viper",
+    desc: "Viper venom is the base of every antidote in Dustwell. Bring me some, and mind the bite.",
+    requires: { floor: 7 },
+    objectives: [{ type: "kill", target: "ponce:sand_viper", count: 12 }, { type: "collect", item: "ponce:viper_venom", count: 4 }],
+    rewards: { xp: 1150, col: 480, items: [["ponce:sunfire_roast", 2]] } },
+  { id: "carrion_skies", giver: "scout", difficulty: 2, name: "Carrion Skies",
+    desc: "When the vultures circle, something's about to die. Usually a scout. Clear the sky.",
+    requires: { floor: 7 },
+    objectives: [{ type: "kill", target: "ponce:carrion_vulture", count: 12 }],
+    rewards: { xp: 1100, col: 450 } },
+  { id: "shell_cracker", giver: "scout", difficulty: 3, name: "Shell Cracker",
+    desc: "Mesa Tortoises shrug off a blade. Bring a hammer, an axe or a greatsword, and bring me their shells.",
+    requires: { floor: 7, level: 35 },
+    objectives: [{ type: "kill", target: "ponce:mesa_tortoise", count: 8 }, { type: "collect", item: "ponce:tortoise_shell", count: 3 }],
+    rewards: { xp: 1600, col: 700, items: [["ponce:tamahagane_ingot", 3]] } },
+  { id: "desert_provisions", giver: "scout", difficulty: 2, name: "Desert Provisions",
+    desc: "A Sunfire Roast keeps the Tyrant's venom from taking hold. Cook a few: you'll want them in the Hollow.",
+    requires: { floor: 7 },
+    objectives: [{ type: "cook", target: "ponce:sunfire_roast", count: 3 }],
+    rewards: { xp: 1000, col: 400, jobXp: { cooking: 400 } } },
+  { id: "sand_tyrant", giver: "scout", difficulty: 4, name: "The Sand Tyrant",
+    desc: "Venomaw. Its shell turns steel, so wait for the tail to strike and stick in the sand, then hit it with everything. Wash its venom out in the spring pools.",
+    requires: { floor: 7, level: 36, quests: ["shell_cracker"] },
+    objectives: [{ type: "boss", target: "ponce:venomaw", count: 1 }],
+    rewards: { xp: 2200, col: 950, weapon: { kind: "masterwork_t4", infusions: ["ponce:tyrant_stinger", "ponce:jackal_fang", "ponce:vulture_feather"] } } },
+  { id: "badlands_patrol", giver: "scout", difficulty: 1, repeatable: true, name: "Badlands Patrol (repeatable)",
+    desc: "Keep the trails between the mesas safe for the caravans.",
+    requires: { floor: 7 },
+    objectives: [{ type: "kill", target: FLOOR7_MOBS, count: 20, label: "Floor 7 creatures" }],
+    rewards: { xp: 500, col: 220 } },
+
   // ---------------- Greta: the Deep Mine (Floor 6) ----------------
   { id: "breaking_ground", giver: "foreman", difficulty: 1, name: "Breaking Ground",
     desc: "Start at the top terrace, like everyone does. Copper and ironheart, and lots of it.",
@@ -484,6 +526,11 @@ export const SHOPS = {
       ["minecraft:lantern", 10, { count: 2 }], ["minecraft:flower_pot", 5, { count: 2 }], ["minecraft:painting", 12], ["minecraft:bookshelf", 30],
       ["minecraft:oak_door", 8]],
     sell: [["minecraft:wheat", 1], ["minecraft:carrot", 1], ["minecraft:potato", 1], ["minecraft:beetroot", 1]],
+  },
+  scout: {
+    buy: [["ponce:scorpion_idol", 1000], ["ponce:sunfire_roast", 90]],
+    sell: [["ponce:dust_pelt", 14], ["ponce:jackal_fang", 16], ["ponce:viper_scale", 15], ["ponce:viper_venom", 22], ["ponce:vulture_feather", 14],
+      ["ponce:tortoise_shell", 30], ["ponce:chitin_plate", 60], ["ponce:tyrant_stinger", 300]],
   },
   foreman: { // the best prices for raw ore in the tower
     buy: [["minecraft:coal", 14, { count: 8 }], ["minecraft:torch", 8, { count: 16 }],

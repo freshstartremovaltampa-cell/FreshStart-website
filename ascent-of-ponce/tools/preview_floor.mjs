@@ -31,6 +31,11 @@ const COLORS = {
   red_wool: [180, 40, 40], tamahagane_node: [50, 50, 60], infusion_table: [88, 58, 30], mangrove_planks: [118, 54, 48],
   oak_fence: [150, 120, 80], red_carpet: [170, 30, 30], crafting_table: [140, 100, 60], rail: [120, 110, 100], oak_pressure_plate: [170, 136, 86],
   farmland: [100, 66, 40], ladder_east: [150, 120, 70],
+  red_sand: [190, 102, 50], sand: [220, 206, 160], sandstone: [216, 200, 150], smooth_sandstone: [224, 212, 166], cut_sandstone: [212, 196, 146],
+  chiseled_sandstone: [206, 190, 140], terracotta: [152, 94, 68], orange_terracotta: [162, 84, 38], red_terracotta: [143, 61, 47],
+  yellow_terracotta: [186, 133, 35], white_terracotta: [210, 178, 161], brown_terracotta: [77, 51, 36], light_gray_terracotta: [135, 107, 98],
+  cactus: [80, 130, 50], dead_bush: [140, 100, 50], bone_block: [228, 224, 206], jungle_log: [88, 68, 36], jungle_leaves: [60, 140, 40],
+  acacia_log: [104, 98, 90], acacia_planks: [168, 90, 50], acacia_fence: [168, 90, 50], orange_wool: [240, 118, 20],
 };
 for (const d of "nsew") { COLORS[`bed_head_${d}`] = [200, 40, 40]; COLORS[`bed_foot_${d}`] = [220, 220, 220]; }
 for (const [c, col] of [["wheat", [214, 190, 80]], ["carrots", [230, 130, 40]], ["potatoes", [120, 170, 60]], ["beetroot", [150, 40, 60]]])

@@ -519,9 +519,39 @@ A place of rest between the climbs, and a home base. The island is bigger than a
 - Torvald: Warm the Anvil, A Wall of Iron, Silver Mail, Storm-Tempered, Jewel Steel (a Masterwork Tier IV weapon), Smelter's Work, and the repeatable Forge Orders.
 - Forge objectives can now ask for weapons or armor, a metal, and a minimum quality.
 
+## Floor 7: the Canyon Badlands
+Reached through Hearthvale's Stair Gate. Recommended level: about 34-40.
+- **The land**: red-sand flats and dunes, flat-topped **mesas** up to about 40 blocks high, striped in bands of terracotta, cactus and dead brush, and ore outcrops (Tamahagane, Stormsteel, Glimmer Silver, Ironheart). The trails wind through the canyons between the mesas, so they stay flat. Landmarks on the map page: the **Palm Oasis** (a spring-fed pool ringed with palms) and **the Great Fossil** (a giant's ribcage half-buried in the sand).
+- **Dustwell**: an adobe town of flat-roofed sandstone houses around a deep well and four palms, inside a low sandstone wall.
+  - **Rhea, the Dune Scout** (new quest giver and shop: Scorpion Idols, Sunfire Roast; she buys Floor 7 drops)
+  - Bram (forge), Pip (cooking pot) and Wren (general store) are here too.
+- **Creatures** (spawned by the floor, no Minecraft mobs):
+
+  | Creature | Lv | Notes | Drops |
+  |---|---|---|---|
+  | Dust Jackal | 34 | packs of three that leap at you; hurt one and the pack comes | Dust Pelt, Jackal Fang |
+  | Sand Viper | 35 | low and quick; its bite poisons | Viper Scale, Viper Venom |
+  | Carrion Vulture | 36 | circles high overhead, then dives | Vulture Feather |
+  | Mesa Tortoise | 37 | 260 HP, a sandstone shell: blades and light weapons deal half, hammers +30%, axes and greatswords full | Tortoise Shell, red sand |
+
+- **New infusions** (weapons and armor): Dust Pelt, Jackal Fang, Viper Venom, Viper Scale, Vulture Feather, Tortoise Shell, Chitin Plate, and the guardian's **Tyrant's Stinger** (the strongest yet).
+- **New meal: Sunfire Roast** (Cooking 26: 2 beef, 2 beetroot, roasted): +4 STR, +3 VIT, and it halves how fast Venomaw's venom builds.
+- **Quests** (Rhea): seven, all needing Floor 7, from jackal and viper hunts to Shell Cracker. The Elite quest "The Sand Tyrant" gives a **Masterwork Tier IV** weapon with the Tyrant's Stinger, Jackal Fang and Vulture Feather. There's also a repeatable Badlands Patrol.
+
+### Floor 7 guardian: Venomaw, the Sand Tyrant
+Lv 40, 4800 HP, a giant red scorpion. The toughest guardian yet, built around defense and poison.
+- **Summon** with a **Scorpion Idol** (vulture feathers, viper venom and scales, a jackal fang and a tortoise shell; or 1000 Col from Rhea) inside the **Scorpion's Hollow**, a sunken sand bowl at the end of the north trail. It's leashed to the Hollow.
+- **Carapace**: its shell turns most blows. Only **40%** of your damage gets through (60% with hammers, axes and greatswords).
+- **Tail Strike**: it cocks its tail over a fighter (1.5 s warning, a red ring marks the spot), then drives it down: 14 damage and +2 Venom, and the spot becomes a **venom pool** for 10 s. Then **its tail is stuck in the sand for 3.5 s**: its weak point is open and it takes **150%** damage. That's your window.
+- **Venom** (shown on screen): builds from its stings, claws and pools. At 5 stacks it **surges**: 8 damage and strong poison. Wade into one of the Hollow's **three spring pools** to wash it out. A Sunfire Roast halves how fast it builds.
+- **Claw Snap**: get close in front of it and it throws its claws open (0.6 s): 12 damage and a shove. Its sides and back are safer.
+- **Burrow** (below 75%): it dives under the sand, untouchable, then the ground shakes under a fighter for 1.5 s and it erupts there: 16 damage and a toss into the air. Keep moving.
+- **Below 50%** it calls **three Sand Vipers**. **Enrage** (below 25%): faster, hits for 21, strikes more often, wider venom pools.
+- **Rewards**: Floor 7 cleared (opening its Stair Gate), +900 Col, 4200 EXP and +30 mastery to the killer, plus the **Tyrant's Stinger**, Chitin Plates, Viper Venom and raw Tamahagane.
+
 ## Roadmap
-5. Floors (part 7):
-   - Floor 7: the Canyon Badlands, with a high-defense, high-health, poisonous scorpion guardian
+5. Floors (part 8):
+   - Floor 8 and beyond
    - hydra-kind return as regular floor mobs around Floor 15
 
 ## Layout
@@ -555,6 +585,8 @@ behavior_pack/
     gamerules.js      world defaults applied once per world (Keep Inventory on)
     floor4_gen.js     Floor 4 layout: frozen peaks, Frosthollow, the Frozen Cirque (pure code)
     frostgiant.js     Floor 4 guardian fight (Chill, braziers, icicles, breath)
+    floor7_gen.js     Floor 7 layout: the badlands, mesas, Dustwell, the oasis, the fossil, the Scorpion's Hollow (pure code)
+    scorpion.js       Floor 7 guardian fight (carapace, tail strike, venom and springs, claws, burrow)
     floor5_gen.js     Floor 5 layout: the ten-story palace, its mazes and halls, the gardens (pure code)
     floor6_gen.js     Floor 6 layout: Hearthvale's town, cottages, fields, Deep Mine, fishery, keep (pure code)
     yokai.js          Floor 5: the yokai seals, the Kitsune, Kappa, Tengu and Oni fights, the lesser yokai's bites
@@ -576,6 +608,7 @@ tools/gen_floor3_mobs.py  generates the Floor 3 creatures, Thunderhoof, drops an
 tools/gen_floor4_mobs.py  generates the Floor 4 creatures, the Frost Giant, drops and the Frost Sigil
 tools/gen_displays.py     generates the work displays shown on the forge and pot while you work
 tools/gen_floor5_mobs.py  generates the Floor 5 yokai, the four bosses and the Yokai Regalia armor
+tools/gen_floor7_mobs.py  generates the Floor 7 creatures, Venomaw and the Scorpion Idol
 tools/gen_armor.py        generates the forged armor sets (items, worn textures, icons, armor_data.js)
 tools/preview_floor.mjs   renders a floor's data from the real generator for previews
 tests/                run ./tests/run.sh (needs Node) to simulate gameplay against mock APIs

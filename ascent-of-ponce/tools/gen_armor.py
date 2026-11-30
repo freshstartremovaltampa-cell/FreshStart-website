@@ -65,6 +65,13 @@ ARMOR_INFUSIONS = {
     "ponce:sickle_claw": {"name": "Sickle Edges", "cost": 2, "thorns": 0.1},
     "ponce:kappa_scale": {"name": "Kappa Scale", "cost": 1, "guard": 0.04, "durability": 0.4},
     "ponce:oni_horn": {"name": "Oni Horn", "cost": 1, "guard": 0.03, "thorns": 0.15},
+    # Floor 7
+    "ponce:dust_pelt": {"name": "Dust Pelt", "cost": 3, "guard": 0.01, "durability": 0.3},
+    "ponce:viper_scale": {"name": "Viper Scales", "cost": 2, "guard": 0.02, "durability": 0.2},
+    "ponce:jackal_fang": {"name": "Jackal Fangs", "cost": 2, "thorns": 0.1},
+    "ponce:tortoise_shell": {"name": "Tortoise Shell", "cost": 2, "guard": 0.04, "durability": 0.3},
+    "ponce:chitin_plate": {"name": "Chitin Plating", "cost": 2, "guard": 0.04, "durability": 0.4},
+    "ponce:tyrant_stinger": {"name": "Tyrant's Stinger", "cost": 1, "guard": 0.03, "thorns": 0.18},
     # The Yokai Soul: the Infusion Table's fuel, and an infusion of its own for unique armor
     "ponce:yokai_soul": {"name": "Spirit Veil", "cost": 1, "evade": 0.08, "guard": 0.02, "uniqueOnly": True},
 }

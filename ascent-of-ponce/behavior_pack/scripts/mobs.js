@@ -50,6 +50,10 @@ function wispBlink(wisp) {
 }
 
 const BEETLE = "ponce:glacier_beetle";
+const TORTOISE = "ponce:mesa_tortoise";
+const VIPER = "ponce:sand_viper";
+// Damage taken by the Mesa Tortoise per weapon type (its sandstone shell turns half of other blows)
+export const TORTOISE_DAMAGE = { hammer: 1.3, axe: 1.0, greatsword: 1.0, default: 0.5 };
 const WRAITH = "ponce:ice_wraith";
 // Damage taken by the Glacier Beetle per weapon type (the shell blocks 40% of other blows)
 export const BEETLE_DAMAGE = { hammer: 1.2, axe: 1.0, greatsword: 1.0, default: 0.6 };
@@ -89,6 +93,27 @@ export function registerMobs() {
     else h.setCurrentValue(Math.min(h.effectiveMax, adjusted));
     if (mult > 1) hint(attacker, "§a[Ponce] §fThe Glacier Beetle's shell cracks!");
     else hint(attacker, "§7[Ponce] The Glacier Beetle's ice shell turns your blow. §fHammers, axes and greatswords crack it.");
+  });
+
+  // Mesa Tortoise: a sandstone shell; heavy weapons crack it
+  world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage, damageSource }) => {
+    if (hurtEntity.typeId !== TORTOISE || !hurtEntity.isValid) return;
+    const attacker = damageSource.damagingEntity;
+    if (attacker?.typeId !== "minecraft:player") return;
+    const mult = TORTOISE_DAMAGE[weaponTypeOf(getHeldItem(attacker))] ?? TORTOISE_DAMAGE.default;
+    const h = hurtEntity.getComponent("minecraft:health");
+    if (!h || h.currentValue <= 0 || mult === 1) return;
+    const adjusted = h.currentValue - damage * (mult - 1);
+    if (adjusted <= 0) killWithCredit(hurtEntity, attacker);
+    else h.setCurrentValue(Math.min(h.effectiveMax, adjusted));
+    if (mult > 1) hint(attacker, "§a[Ponce] §fThe Mesa Tortoise's shell cracks!");
+    else hint(attacker, "§7[Ponce] Your blow skids off the Mesa Tortoise's stone shell. §fHammers, axes and greatswords crack it.");
+  });
+
+  // Sand Viper: its bite is venomous
+  world.afterEvents.entityHurt.subscribe(({ hurtEntity, damageSource }) => {
+    if (hurtEntity.typeId !== "minecraft:player" || damageSource.damagingEntity?.typeId !== VIPER) return;
+    try { hurtEntity.addEffect("poison", 80, { amplifier: 0 }); } catch { /* ignore */ }
   });
 
   // Ice Wraith: its touch chills you to the bone
