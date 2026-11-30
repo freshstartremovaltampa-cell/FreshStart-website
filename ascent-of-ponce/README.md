@@ -10,6 +10,9 @@ A Minecraft Bedrock add-on. Explorers climb a floating tower, floor by floor, se
 
 For testing, run `/tag @s add ponce_dev` (cheats on) to show **Dev Tools** in the menu. It has buttons for EXP, mastery, **+1,000 / +10,000 Col**, **Unlock all floors** (travel to every floor from Map & Travel), all weapons, all skills, a job kit, jobs to level 20, the quest givers, and a progress reset. Remove the tag with `/tag @s remove ponce_dev`.
 
+## EXP rate
+All EXP gains are **15% higher**: combat EXP from kills, quests and guardians, and job XP for Mining, Smithing and Cooking. Quest reward text shows the boosted amounts. The rate is `XP_RATE` in `behavior_pack/scripts/config.js`.
+
 ## World defaults
 - **No falling off the floors**: every floor is a floating island, and an unseen wind keeps you on it. Step past an island's edge and you're set back on solid ground just inside it, before you can fall. Players flying in creative can still roam around the islands. If you somehow fall anyway, the tower catches you and returns you to the floor.
 - **Keep Inventory is turned on** the first time the add-on runs in a world (new or existing), so a death on a floor doesn't scatter your forged weapons and Relics. It's only set once: if you turn it off in the world settings, it stays off.

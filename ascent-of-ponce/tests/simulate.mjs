@@ -2845,3 +2845,19 @@ console.log("forms shown:", log.length);
   assert(Q.questStatus(t, QUESTS_BY_ID.lake_serpent) === "ready", "\"The Serpent Below\" is ready to turn in");
   assert(floors.useStairGate(t, 8) === "open" && t.msgs.some((m) => m.includes("Floor 9 is still being built")), "the Grotto's gate opens (Floor 9 comes next)");
 }
+
+// ================= EXP rate =================
+{
+  const { XP_RATE } = await import("../behavior_pack/scripts/config.js");
+  const { addXp } = await import("../behavior_pack/scripts/progression.js");
+  const { addJobXp } = await import("../behavior_pack/scripts/jobs.js");
+  const p = makePlayer("Rate Check"); world.players.push(p);
+  fire("playerSpawn", { player: p, initialSpawn: true });
+  const d = getDataFor(p); d.starter = "ponce:wayfarers_sword";
+  d.level = 1; d.xp = 0; addXp(p, 10);
+  assert(XP_RATE === 1.15 && d.xp === 12, "every EXP gain is 15% bigger (10 EXP -> 12)");
+  d.jobs.mining.level = 1; d.jobs.mining.xp = 0; addJobXp(p, "mining", 20);
+  assert(d.jobs.mining.xp === 23, "job XP too (20 Mining XP -> 23)");
+  d.xp = 0; addXp(p, 10, { raw: true });
+  assert(d.xp === 10, "(the dev menu's EXP buttons stay exact)");
+}

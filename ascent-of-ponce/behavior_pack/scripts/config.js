@@ -1,6 +1,8 @@
 // Tuning values for The Ascent of Ponce. Balance changes should happen here.
 
 export const MAX_LEVEL = 100;
+/** Multiplier on every EXP gain: combat EXP (kills, quests, guardians) and job XP (Mining, Smithing, Cooking). */
+export const XP_RATE = 1.15;
 export const STAT_POINTS_PER_LEVEL = 3;
 export const MASTERY_CAP = 1000;
 

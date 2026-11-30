@@ -352,8 +352,8 @@ async function openSettings(player) {
 
 // Each entry: [button label, action]. Exported for the tests.
 export const DEV_ACTIONS = [
-  ["+1,000 EXP", (player) => addXp(player, 1000)],
-  ["+10,000 EXP", (player) => addXp(player, 10000)],
+  ["+1,000 EXP", (player) => addXp(player, 1000, { raw: true })],
+  ["+10,000 EXP", (player) => addXp(player, 10000, { raw: true })],
   ["+100 mastery to all weapons", (player) => WEAPON_KEYS.forEach((k) => addMastery(player, k, 100, true))],
   ["+1,000 Col", (player, d) => { d.col += 1000; markDirty(player); player.sendMessage(`§a[Ponce] +1,000 Col (now ${d.col}).`); }],
   ["+10,000 Col", (player, d) => { d.col += 10000; markDirty(player); player.sendMessage(`§a[Ponce] +10,000 Col (now ${d.col}).`); }],

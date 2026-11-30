@@ -1,6 +1,7 @@
 // Job levels: Mining, Smithing, Cooking (1-50). Separate from combat level.
 
 import { getData, markDirty } from "./data.js";
+import { XP_RATE } from "./config.js";
 
 export const JOBS = {
   mining: { name: "Mining", color: "§7", desc: "Higher levels open tougher ore nodes and give a chance of double ore." },
@@ -17,11 +18,11 @@ export function jobLevel(data, job) {
   return data.jobs[job]?.level ?? 1;
 }
 
-export function addJobXp(player, job, amount) {
+export function addJobXp(player, job, amount, { raw = false } = {}) {
   const data = getData(player);
   const j = data.jobs[job];
   if (!j || j.level >= JOB_MAX || amount <= 0) return;
-  j.xp += Math.round(amount);
+  j.xp += Math.round(raw ? amount : amount * XP_RATE);
   let up = false;
   while (j.level < JOB_MAX && j.xp >= jobXpToNext(j.level)) {
     j.xp -= jobXpToNext(j.level);

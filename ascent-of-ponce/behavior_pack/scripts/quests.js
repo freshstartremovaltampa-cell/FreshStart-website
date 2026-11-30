@@ -4,7 +4,7 @@
 import { world, system, ItemStack } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { DIFFICULTY, NPCS, QUESTS, QUESTS_BY_ID, SHOPS } from "./quests_data.js";
-import { WEAPONS, WEAPON_KEYS } from "./config.js";
+import { WEAPONS, WEAPON_KEYS, XP_RATE } from "./config.js";
 import { WEAPON_DEFS } from "./weapon_data.js";
 import { getData, markDirty } from "./data.js";
 import { addXp } from "./progression.js";
@@ -175,9 +175,9 @@ export function makeRewardWeapon(reward, type) {
 
 function rewardText(q) {
   const r = q.rewards;
-  const lines = [`§b${r.xp} EXP§7, §6${r.col} Col`];
+  const lines = [`§b${Math.round(r.xp * XP_RATE)} EXP§7, §6${r.col} Col`];
   for (const [id, n] of r.items ?? []) lines.push(`§f${n}x ${itemName(id)}`);
-  for (const [job, xp] of Object.entries(r.jobXp ?? {})) lines.push(`${JOBS[job].color}${xp} ${JOBS[job].name} XP`);
+  for (const [job, xp] of Object.entries(r.jobXp ?? {})) lines.push(`${JOBS[job].color}${Math.round(xp * XP_RATE)} ${JOBS[job].name} XP`);
   if (r.weapon?.kind === "fine_t1") lines.push("§aA Fine Tier I weapon §7(you choose the type)");
   if (r.weapon?.kind === "fine_t2") lines.push("§aA Fine Tier II weapon §7(you choose the type)");
   if (["masterwork_t2", "masterwork_t3", "masterwork_t4"].includes(r.weapon?.kind)) {

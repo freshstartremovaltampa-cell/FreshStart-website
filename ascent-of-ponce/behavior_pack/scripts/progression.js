@@ -4,6 +4,7 @@ import { EquipmentSlot, world } from "@minecraft/server";
 import {
   MAX_LEVEL, STAT_POINTS_PER_LEVEL, MASTERY_CAP, MASTERY_GAIN, MASTERY_RANKS,
   STAT_EFFECTS, WEAPONS, WEAPON_KEYS, xpToNext,
+  XP_RATE,
 } from "./config.js";
 import { getData, markDirty } from "./data.js";
 import { SKILLS, meetsRequirements } from "./skills.js";
@@ -39,10 +40,10 @@ export function masteryRank(points) {
 
 // ---------- XP and levels ----------
 
-export function addXp(player, amount) {
+export function addXp(player, amount, { raw = false } = {}) {
   const data = getData(player);
   if (data.level >= MAX_LEVEL || amount <= 0) return;
-  data.xp += Math.round(amount);
+  data.xp += Math.round(raw ? amount : amount * XP_RATE);
   let leveled = 0;
   while (data.level < MAX_LEVEL && data.xp >= xpToNext(data.level)) {
     data.xp -= xpToNext(data.level);
